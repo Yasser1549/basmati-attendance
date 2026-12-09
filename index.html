@@ -31,7 +31,7 @@ button{border:0;border-radius:10px;padding:13px;font-size:14px;font-weight:bold;
 .actions{display:flex;gap:8px;margin-top:12px}.actions button{flex:1}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
 .stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:15px}
-.stat b{font-size:25px;display:block}.stat span{font-size:12px;color:#64748b}
+.stat b{font-size:22px;display:block;line-height:1.5}.stat span{font-size:12px;color:#64748b}
 .badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:bold}
 .bok{background:#e8f7ed;color:#137a40}.bwarn{background:#fff4e0;color:#a15c00}.bbad{background:#fff0ef;color:#b42318}.bmut{background:#edf2f7;color:#475569}
 .tblWrap{overflow-x:auto;border:1px solid #cbd5e1;border-radius:10px}
@@ -39,8 +39,14 @@ table{width:100%;border-collapse:collapse;background:white}
 th,td{border:1px solid #cbd5e1;padding:10px 7px;font-size:14px;line-height:1.6;text-align:center;color:#172033;white-space:nowrap}
 th{background:#e8eefc;color:#14213d;font-weight:bold}
 tr:nth-child(even) td{background:#f8fafc}
+td .tblBtn{padding:7px 12px;font-size:12px}
 .big{padding:20px;font-size:19px}
 .btnIn{background:#137a40;color:white}.btnOut{background:#b42318;color:white}
+.chk{display:flex;align-items:center;gap:8px;font-weight:normal;margin:4px 0;font-size:14px}
+.chk input{width:20px;height:20px;padding:0;flex:none}
+.daysGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 10px;margin-bottom:8px}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modalBox{background:white;border-radius:16px;padding:18px;width:100%;max-width:440px;max-height:92vh;overflow:auto}
 footer{text-align:center;padding:20px;color:#94a3b8;font-size:12px}
 @media(min-width:700px){.columns{display:grid;grid-template-columns:1fr 1fr;gap:15px}}
 </style>
@@ -70,7 +76,7 @@ footer{text-align:center;padding:20px;color:#94a3b8;font-size:12px}
    </form>
    <div id="authMessage" class="notice hidden"></div>
   </div>
-  <div class="card"><h2>مميزات المنصة</h2><p class="muted">✔ إدارة عدة شركات من منصة واحدة.<br>✔ حساب مستقل لكل شركة.<br>✔ إدارة الفروع والموظفين.<br>✔ تحديد موقع كل فرع ونطاق الحضور.<br>✔ تسجيل الحضور والانصراف بالموقع وتقارير يومية.</p><div class="notice">الاشتراك مجاني في المرحلة الحالية. طلب إضافة الشركة يحتاج موافقة مالك المنصة.</div></div>
+  <div class="card"><h2>مميزات المنصة</h2><p class="muted">✔ إدارة عدة شركات من منصة واحدة.<br>✔ حساب مستقل لكل شركة.<br>✔ إدارة الفروع والموظفين وجدول دوام لكل موظف.<br>✔ تحديد موقع كل فرع ونطاق الحضور.<br>✔ تسجيل الحضور والانصراف بالموقع وتقارير يومية وشهرية.</p><div class="notice">الاشتراك مجاني في المرحلة الحالية. طلب إضافة الشركة يحتاج موافقة مالك المنصة.</div></div>
  </div>
 </section>
 
@@ -93,7 +99,7 @@ footer{text-align:center;padding:20px;color:#94a3b8;font-size:12px}
  <div id="pBr">
   <div class="card">
    <h2>إضافة فرع جديد / تعديل فرع</h2>
-   <p class="muted">أدخل اسم الفرع ثم حدد موقعه من الهاتف، أو أدخل الإحداثيات يدوياً. لتعديل فرع اضغط «تعديل الفرع» من قائمة الفروع.</p>
+   <p class="muted">أدخل اسم الفرع ثم حدد موقعه من الهاتف، أو أدخل الإحداثيات يدوياً. لتعديل فرع اضغط «تعديل الفرع» من قائمة الفروع. دوام الفرع هو الأساس لأي موظف ما له جدول خاص.</p>
    <div class="field"><label>اسم الفرع</label><input id="branchName" maxlength="100" placeholder="مثال: الفرع الرئيسي"></div>
    <div class="field"><label>خط العرض (Latitude)</label><input id="branchLat" type="number" step="any" placeholder="مثال: 31.2001"></div>
    <div class="field"><label>خط الطول (Longitude)</label><input id="branchLng" type="number" step="any" placeholder="مثال: 29.9187"></div>
@@ -119,6 +125,8 @@ footer{text-align:center;padding:20px;color:#94a3b8;font-size:12px}
    <div class="field"><label>رقم الهاتف (اختياري)</label><input id="empPhone" type="tel"></div>
    <div class="field"><label>المسمى الوظيفي (اختياري)</label><input id="empTitle" maxlength="80"></div>
    <div class="field"><label>الفرع</label><select id="empBranch"></select></div>
+   <h3>⏰ جدول دوام الموظف</h3>
+   <div id="addSched"></div>
    <button class="btn" type="button" id="addEmployeeBtn">إضافة الموظف</button>
    <div id="empMessage" class="notice hidden"></div>
   </div>
@@ -126,15 +134,35 @@ footer{text-align:center;padding:20px;color:#94a3b8;font-size:12px}
  </div>
 
  <div id="pAt" class="hidden">
-  <div class="card">
-   <h2>تقرير الحضور اليومي</h2>
-   <div class="field"><label>اختر اليوم</label><input id="attDate" type="date"></div>
-   <button class="btn" type="button" id="attLoadBtn">عرض التقرير</button>
+  <div class="tabs" id="attModes"><button id="attModeD" class="active">📅 يومي</button><button id="attModeM">🗓️ شهري</button></div>
+
+  <div id="attDaily">
+   <div class="card">
+    <h2>تقرير الحضور اليومي</h2>
+    <div class="field"><label>اختر اليوم</label><input id="attDate" type="date"></div>
+    <button class="btn" type="button" id="attLoadBtn">عرض التقرير</button>
+   </div>
+   <div class="grid" id="attStats"></div>
+   <div class="card">
+    <div id="attList" class="muted">اضغط «عرض التقرير».</div>
+    <button class="secondary btn hidden" type="button" id="attCopyBtn">📋 نسخ التقرير (واتساب)</button>
+   </div>
   </div>
-  <div class="grid" id="attStats"></div>
-  <div class="card">
-   <div id="attList" class="muted">اضغط «عرض التقرير».</div>
-   <button class="secondary btn hidden" type="button" id="attCopyBtn">📋 نسخ التقرير (واتساب)</button>
+
+  <div id="attMonthly" class="hidden">
+   <div class="card">
+    <h2>التقرير الشهري الشامل</h2>
+    <div class="field"><label>اختر الشهر</label><input id="monMonth" type="month"></div>
+    <button class="btn" type="button" id="monLoadBtn">عرض التقرير الشهري</button>
+   </div>
+   <div class="grid" id="monStats"></div>
+   <div class="card">
+    <div id="monList" class="muted">اضغط «عرض التقرير الشهري».</div>
+    <button class="secondary btn hidden" type="button" id="monCopyBtn">📋 نسخ الملخص (واتساب)</button>
+    <button class="secondary btn hidden" type="button" id="monCsvBtn">📊 ملف Excel — ملخص الشهر</button>
+    <button class="secondary btn hidden" type="button" id="monCsv2Btn">📊 ملف Excel — تفاصيل كل يوم</button>
+   </div>
+   <div id="monDetail"></div>
   </div>
  </div>
 </section>
@@ -153,6 +181,15 @@ footer{text-align:center;padding:20px;color:#94a3b8;font-size:12px}
 </section>
 
 <section id="pendingView" class="hidden"><div class="card"><div class="row"><h2>حالة الحساب</h2><button class="secondary" onclick="logout()">خروج</button></div><div id="pendingStatus" class="notice">طلبك قيد المراجعة.</div><button class="secondary btn" type="button" id="refreshStatusBtn">🔄 تحديث الحالة</button></div></section>
+
+<div id="schedModal" class="modal hidden"><div class="modalBox">
+ <h2 id="smTitle">جدول الدوام</h2>
+ <div id="smBody"></div>
+ <div id="smMsg" class="notice hidden"></div>
+ <button class="btn" type="button" id="smSave">حفظ الجدول</button>
+ <button class="secondary btn" type="button" id="smReset">استخدام دوام الفرع (حذف الجدول الخاص)</button>
+ <button class="secondary btn" type="button" id="smCancel">إغلاق</button>
+</div></div>
 
 <footer>بصمتي © <span id="year"></span></footer>
 </main>
@@ -173,14 +210,19 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database(), $=id=>document.getElementById(id), TS=firebase.database.ServerValue.TIMESTAMP;
 $("year").textContent=new Date().getFullYear();
-let currentUser=null,currentCompanyId=null,currentCompany=null,currentEditingBranchId=null,branchesCache={},employeesCache={},secondaryApp=null,lastReportText="",myBranch=null,myBranchId="";
+let currentUser=null,currentCompanyId=null,currentCompany=null,currentEditingBranchId=null,branchesCache={},employeesCache={},secondaryApp=null,lastReportText="",myEmp=null,myBranch=null,myBranchId="",schedUid="",MON=null;
 
 /* ===== أدوات ===== */
+const DAYN={6:"السبت",0:"الأحد",1:"الاثنين",2:"الثلاثاء",3:"الأربعاء",4:"الخميس",5:"الجمعة"}, DAYORD=[6,0,1,2,3,4,5];
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const p2=n=>n<10?"0"+n:""+n;
 const dayStr=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
 const timeOf=ts=>{const d=new Date(ts);return p2(d.getHours())+":"+p2(d.getMinutes());};
+const timeOfS=ts=>{const d=new Date(ts);return p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds());};
 const minOf=t=>{const a=String(t||"00:00").split(":");return (+a[0]||0)*60+(+a[1]||0);};
+function dateAt(s,t){const a=s.split("-").map(Number),h=String(t||"00:00").split(":");return new Date(a[0],a[1]-1,a[2],+h[0]||0,+h[1]||0,0);}
+function dowOf(s){const a=s.split("-").map(Number);return new Date(a[0],a[1]-1,a[2]).getDay();}
+function fmtDur(s){s=Math.round(Number(s)||0);if(s<=0)return "0";const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+" س ":"")+((h||m)?m+" د ":"")+x+" ث";}
 function metersBetween(la1,lo1,la2,lo2){const R=6371000,t=x=>x*Math.PI/180,dLa=t(la2-la1),dLo=t(lo2-lo1),a=Math.sin(dLa/2)**2+Math.cos(t(la1))*Math.cos(t(la2))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(a));}
 function showView(id){["authView","ownerView","companyView","employeeView","pendingView"].forEach(v=>$(v).classList.toggle("hidden",v!==id));}
 function setMsg(id,text,type){const el=$(id);el.textContent=text;el.className="notice";if(type==="error")el.classList.add("error");if(type==="success")el.classList.add("successNotice");el.classList.remove("hidden");}
@@ -188,6 +230,62 @@ function showMessage(text,type){setMsg("authMessage",text,type);}
 function branchMessage(text,type){setMsg("branchMessage",text,type);}
 function friendlyError(e){const errors={"auth/invalid-credential":"بيانات الدخول غير صحيحة.","auth/wrong-password":"بيانات الدخول غير صحيحة.","auth/user-not-found":"بيانات الدخول غير صحيحة.","auth/email-already-in-use":"البريد مسجل بالفعل.","auth/weak-password":"كلمة المرور ضعيفة (6 أحرف على الأقل).","auth/invalid-email":"البريد الإلكتروني غير صحيح.","auth/too-many-requests":"محاولات كثيرة، حاول بعد قليل.","auth/network-request-failed":"تأكد من اتصال الإنترنت.","auth/user-disabled":"هذا الحساب موقوف.","PERMISSION_DENIED":"لا توجد صلاحية لتنفيذ العملية."};if(e&&e.message&&/permission_denied/i.test(e.message))return errors.PERMISSION_DENIED;return errors[e.code]||e.message||"حدث خطأ.";}
 function getPos(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error("المتصفح لا يدعم تحديد الموقع."));navigator.geolocation.getCurrentPosition(res,e=>rej(new Error(e.code===1?"لم تسمح للتطبيق بالوصول للموقع. فعّل الإذن ثم أعد المحاولة.":e.code===3?"انتهت مهلة تحديد الموقع. تأكد من تشغيل GPS وحاول مرة أخرى.":"تعذر تحديد موقعك. فعّل GPS وحاول مرة أخرى.")),{enableHighAccuracy:true,timeout:25000,maximumAge:0});});}
+async function copyText(t){try{await navigator.clipboard.writeText(t);alert("تم النسخ ✅");}catch(e){const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{document.execCommand("copy");alert("تم النسخ ✅");}catch(z){alert("تعذر النسخ");}document.body.removeChild(x);}}
+async function saveCsv(name,rows){const csv="\uFEFF"+rows.map(r=>r.map(c=>'"'+String(c==null?"":c).replace(/"/g,'""')+'"').join(",")).join("\r\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});try{const f=new File([blob],name,{type:"text/csv"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return;}}catch(e){if(e&&e.name==="AbortError")return;}const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);alert("تم تجهيز الملف. لو ما نزلش استخدم زر النسخ.");}
+
+/* ===== جدول الدوام وحساب الحضور ===== */
+function effSched(e,b){
+ const s=(e&&e.schedule)||{};
+ const days=String(s.days!=null?s.days:"6,0,1,2,3,4").split(",").filter(x=>x!=="").map(Number);
+ return {days,start:s.start||(b&&b.workStart)||"09:00",end:s.end||(b&&b.workEnd)||"17:00",grace:s.grace!=null?Number(s.grace):(b&&b.graceMinutes!=null?Number(b.graceMinutes):0),customHours:!!(s.start&&s.end)};
+}
+function schedText(e){const f=effSched(e,branchesCache[e.branchId]);return "الدوام: "+DAYORD.filter(d=>f.days.includes(d)).map(d=>DAYN[d]).join("، ")+" | "+f.start+" - "+f.end+" | سماح "+f.grace+" د"+(f.customHours?"":" (دوام الفرع)");}
+function recStats(date,rec,eff){
+ const ci=rec&&rec.checkIn,co=rec&&rec.checkOut,o={ci,co,inTs:ci?ci.ts:0,outTs:co?co.ts:0,lateSec:0,earlySec:0,workedSec:0,otSec:0};
+ if(ci){
+  const st=ci.schedStart||eff.start,gr=ci.graceMinutes!=null?Number(ci.graceMinutes):eff.grace;
+  if(!ci.schedStart&&ci.lateMinutes!=null)o.lateSec=Number(ci.lateMinutes)*60;
+  else{const diff=(ci.ts-dateAt(date,st).getTime())/1000;o.lateSec=diff>gr*60?Math.floor(diff):0;}
+ }
+ if(co){
+  const en=co.schedEnd||(ci&&ci.schedEnd)||eff.end;
+  if(!co.schedEnd&&!(ci&&ci.schedEnd)&&co.earlyMinutes!=null)o.earlySec=Number(co.earlyMinutes)*60;
+  else{const diff=(dateAt(date,en).getTime()-co.ts)/1000;o.earlySec=diff>0?Math.floor(diff):0;o.otSec=diff<0?Math.floor(-diff):0;}
+  if(ci)o.workedSec=Math.max(0,Math.floor((co.ts-ci.ts)/1000));
+ }
+ return o;
+}
+function dayStatus(date,e,rec){
+ const eff=effSched(e,branchesCache[e.branchId]),isW=eff.days.includes(dowOf(date)),st=recStats(date,rec,eff),today=dayStr(new Date());
+ const created=e.createdAt?dayStr(new Date(e.createdAt)):"0000-00-00",inRange=date>=created;
+ let kind,label,cls;
+ if(st.ci){if(st.lateSec>0){kind="late";label="متأخر "+fmtDur(st.lateSec);cls="bwarn";}else{kind="present";label="حاضر";cls="bok";}if(!isW)label+=" (يوم راحة)";}
+ else if(!isW||!inRange){kind="rest";label=inRange?"راحة أسبوعية":"-";cls="bmut";}
+ else if(date<today||(date===today&&new Date()>dateAt(date,eff.end))){kind="absent";label="غائب";cls="bbad";}
+ else{kind="pending";label="لم يسجل";cls="bmut";}
+ return Object.assign({kind,label,cls,isW,inRange,eff,date},st);
+}
+const KINDAR={present:"حاضر",late:"متأخر",absent:"غائب",rest:"راحة",pending:"لم يسجل"};
+
+/* ===== نموذج جدول الدوام (مشترك) ===== */
+function schedHtml(p,s,b){
+ const f=effSched({schedule:s},b),has=s||{};
+ return '<p class="muted">دوام الفرع: '+(b?esc(b.workStart)+" - "+esc(b.workEnd)+" | سماح "+esc(b.graceMinutes)+" د":"غير محدد")+'. اترك الساعات والسماح فارغة لاستخدام دوام الفرع.</p>'+
+ '<label>أيام العمل</label><div class="daysGrid">'+DAYORD.map(d=>'<label class="chk"><input type="checkbox" id="'+p+'d'+d+'"'+(f.days.includes(d)?" checked":"")+'> '+DAYN[d]+'</label>').join("")+'</div>'+
+ '<div class="field"><label>بداية الدوام</label><input id="'+p+'start" type="time" value="'+esc(has.start||"")+'"></div>'+
+ '<div class="field"><label>نهاية الدوام</label><input id="'+p+'end" type="time" value="'+esc(has.end||"")+'"></div>'+
+ '<div class="field"><label>سماح التأخير بالدقائق</label><input id="'+p+'grace" type="number" min="0" max="180" value="'+(has.grace!=null?esc(has.grace):"")+'"></div>';
+}
+function readSched(p){
+ const days=DAYORD.filter(d=>$(p+"d"+d).checked);
+ if(!days.length)throw new Error("اختر يوم عمل واحد على الأقل.");
+ const s=$(p+"start").value,en=$(p+"end").value,g=$(p+"grace").value,o={days:days.join(",")};
+ if((s&&!en)||(!s&&en))throw new Error("حدد بداية ونهاية الدوام معاً أو اتركهما فارغين.");
+ if(s&&minOf(en)<=minOf(s))throw new Error("نهاية الدوام لازم تكون بعد البداية (الدوام الليلي غير مدعوم حالياً).");
+ if(s){o.start=s;o.end=en;}
+ if(g!==""){const n=Number(g);if(!Number.isFinite(n)||n<0||n>180)throw new Error("سماح التأخير من 0 إلى 180 دقيقة.");o.grace=n;}
+ return o;
+}
 
 /* ===== الدخول والتسجيل ===== */
 $("loginTab").onclick=()=>{$("loginTab").classList.add("active");$("registerTab").classList.remove("active");$("loginForm").classList.remove("hidden");$("registerForm").classList.add("hidden");};
@@ -223,6 +321,8 @@ async function renderCompany(member){
  $("companyWelcome").textContent=company.name+" — لوحة الشركة";
  $("companyStatus").textContent=company.active?"الشركة نشطة. أهلاً بك في لوحة الإدارة.":"الشركة موقوفة حالياً. تواصل مع مالك المنصة.";
  if(!$("attDate").value)$("attDate").value=dayStr(new Date());
+ if(!$("monMonth").value)$("monMonth").value=dayStr(new Date()).slice(0,7);
+ $("addSched").innerHTML=schedHtml("as",null,null);
  showView("companyView");companyTab("Br");
  await loadBranches();await loadEmployees();
 }
@@ -277,7 +377,9 @@ async function loadEmployees(){
    const e=employeesCache[uid],isAdmin=e.role==="companyAdmin",on=e.active!==false;
    let h='<div class="item"><div class="row"><h3>'+esc(e.name)+(isAdmin?" (المدير)":"")+'</h3><span class="badge '+(on?"bok":"bbad")+'">'+(on?"نشط":"موقوف")+'</span></div><p class="muted">'+esc(e.email||"")+(e.phone?" — "+esc(e.phone):"")+(e.jobTitle?" — "+esc(e.jobTitle):"")+'</p>';
    if(!isAdmin){
+    h+='<p class="muted">⏰ '+esc(schedText(e))+'</p>';
     h+='<div class="field"><label>الفرع</label><select data-act="branch" data-id="'+esc(uid)+'"><option value="">— بدون فرع —</option>'+Object.keys(branchesCache).map(b=>'<option value="'+esc(b)+'"'+(e.branchId===b?" selected":"")+'>'+esc(branchesCache[b].name||"فرع")+'</option>').join("")+'</select></div>';
+    h+='<div class="actions"><button class="secondary" data-act="sched" data-id="'+esc(uid)+'">⏰ جدول الدوام</button></div>';
     h+='<div class="actions"><button class="'+(on?"danger":"success")+'" data-act="toggle" data-id="'+esc(uid)+'">'+(on?"إيقاف الموظف":"تفعيل الموظف")+'</button><button class="secondary" data-act="reset" data-id="'+esc(uid)+'">رابط تغيير كلمة المرور</button></div>';
    }
    return h+'</div>';
@@ -287,6 +389,7 @@ async function loadEmployees(){
 $("employeesList").addEventListener("click",async ev=>{
  const b=ev.target.closest("[data-act]");if(!b||b.tagName!=="BUTTON")return;
  const act=b.getAttribute("data-act"),uid=b.getAttribute("data-id"),e=employeesCache[uid];if(!e)return;
+ if(act==="sched"){schedUid=uid;$("smTitle").textContent="⏰ جدول دوام: "+e.name;$("smBody").innerHTML=schedHtml("ms",e.schedule,branchesCache[e.branchId]);$("smMsg").classList.add("hidden");$("schedModal").classList.remove("hidden");return;}
  b.disabled=true;
  try{
   if(act==="toggle"){const on=e.active!==false;if(!confirm(on?"إيقاف هذا الموظف؟ لن يستطيع تسجيل الحضور.":"تفعيل هذا الموظف؟")){b.disabled=false;return;}const u={};u["employees/"+currentCompanyId+"/"+uid+"/active"]=!on;u["memberships/"+uid+"/active"]=!on;await db.ref().update(u);await loadEmployees();}
@@ -295,54 +398,105 @@ $("employeesList").addEventListener("click",async ev=>{
 });
 $("employeesList").addEventListener("change",async ev=>{
  const s=ev.target.closest("select[data-act=branch]");if(!s)return;
- try{await db.ref("employees/"+currentCompanyId+"/"+s.getAttribute("data-id")+"/branchId").set(s.value||"");employeesCache[s.getAttribute("data-id")].branchId=s.value;}catch(err){alert("تعذر تغيير الفرع: "+friendlyError(err));await loadEmployees();}
+ try{await db.ref("employees/"+currentCompanyId+"/"+s.getAttribute("data-id")+"/branchId").set(s.value||"");employeesCache[s.getAttribute("data-id")].branchId=s.value;await loadEmployees();}catch(err){alert("تعذر تغيير الفرع: "+friendlyError(err));await loadEmployees();}
 });
+$("smCancel").onclick=()=>$("schedModal").classList.add("hidden");
+$("smSave").onclick=async()=>{
+ const btn=$("smSave");btn.disabled=true;
+ try{const o=readSched("ms");await db.ref("employees/"+currentCompanyId+"/"+schedUid+"/schedule").set(o);$("schedModal").classList.add("hidden");await loadEmployees();}
+ catch(err){setMsg("smMsg",friendlyError(err),"error");}finally{btn.disabled=false;}
+};
+$("smReset").onclick=async()=>{
+ if(!confirm("حذف الجدول الخاص واستخدام دوام الفرع وأيام السبت للخميس؟"))return;
+ try{await db.ref("employees/"+currentCompanyId+"/"+schedUid+"/schedule").remove();$("schedModal").classList.add("hidden");await loadEmployees();}catch(err){setMsg("smMsg",friendlyError(err),"error");}
+};
 $("addEmployeeBtn").onclick=async()=>{
  const button=$("addEmployeeBtn");button.disabled=true;
  try{
   const name=$("empName").value.trim(),email=$("empEmail").value.trim(),pass=$("empPassword").value,phone=$("empPhone").value.trim(),title=$("empTitle").value.trim(),branchId=$("empBranch").value;
   if(!Object.keys(branchesCache).length)throw new Error("أضف فرعاً واحداً على الأقل قبل إضافة الموظفين.");
   if(!name)throw new Error("اكتب اسم الموظف.");if(!email)throw new Error("اكتب بريد الموظف.");if(pass.length<6)throw new Error("كلمة المرور 6 أحرف على الأقل.");if(!branchId)throw new Error("اختر فرع الموظف.");
+  const schedule=readSched("as");
   const sa=secAuth();let uid;
   try{const cred=await sa.createUserWithEmailAndPassword(email,pass);uid=cred.user.uid;}finally{try{await sa.signOut();}catch(x){}}
   const u={};
   u["memberships/"+uid]={companyId:currentCompanyId,role:"employee",active:true,createdAt:TS};
-  u["employees/"+currentCompanyId+"/"+uid]={name,email,phone,jobTitle:title,branchId,role:"employee",active:true,createdAt:TS,createdBy:currentUser.uid};
+  u["employees/"+currentCompanyId+"/"+uid]={name,email,phone,jobTitle:title,branchId,schedule,role:"employee",active:true,createdAt:TS,createdBy:currentUser.uid};
   try{await db.ref().update(u);}catch(err){throw new Error("تم إنشاء حساب الموظف لكن تعذر حفظ بياناته: "+friendlyError(err)+" — أرسل لي الخطأ.");}
   ["empName","empEmail","empPassword","empPhone","empTitle"].forEach(i=>$(i).value="");
+  $("addSched").innerHTML=schedHtml("as",null,null);
   setMsg("empMessage","تمت إضافة الموظف. سلّمه البريد وكلمة المرور ليدخل بهم.","success");
   await loadEmployees();
  }catch(err){setMsg("empMessage",friendlyError(err),"error");}finally{button.disabled=false;}
 };
 
-/* ===== تقرير الحضور (المدير) ===== */
+/* ===== الحضور (المدير) ===== */
+function attMode(m){$("attDaily").classList.toggle("hidden",m!=="D");$("attMonthly").classList.toggle("hidden",m!=="M");$("attModeD").classList.toggle("active",m==="D");$("attModeM").classList.toggle("active",m==="M");}
+$("attModeD").onclick=()=>attMode("D");$("attModeM").onclick=()=>attMode("M");
 $("attLoadBtn").onclick=loadAttendance;
 async function loadAttendance(){
  const date=$("attDate").value||dayStr(new Date());$("attList").textContent="جار التحميل...";$("attCopyBtn").classList.add("hidden");
  try{
   await loadEmployees();
-  const snap=await db.ref("attendance/"+currentCompanyId+"/"+date).once("value"),rec=snap.val()||{},today=dayStr(new Date());
-  const emps=Object.keys(employeesCache).filter(u=>employeesCache[u].role==="employee"&&employeesCache[u].active!==false);
-  let present=0,late=0,missing=0,out=0;const rows=[];
-  emps.forEach(uid=>{
-   const e=employeesCache[uid],r=rec[uid]||{},ci=r.checkIn,co=r.checkOut;let label,cls;
-   if(ci){present++;if(ci.lateMinutes>0){late++;label="متأخر "+ci.lateMinutes+" د";cls="bwarn";}else{label="حاضر";cls="bok";}}
-   else{missing++;if(date<today){label="غائب";cls="bbad";}else{label="لم يسجل";cls="bmut";}}
-   if(co)out++;
-   rows.push({name:e.name,branch:(branchesCache[e.branchId]||{}).name||"-",inT:ci?timeOf(ci.ts):"-",outT:co?timeOf(co.ts):"-",label,cls,early:co&&co.earlyMinutes>0?co.earlyMinutes:0});
+  const snap=await db.ref("attendance/"+currentCompanyId+"/"+date).once("value"),rec=snap.val()||{};
+  const uids=Object.keys(employeesCache).filter(u=>employeesCache[u].role==="employee"&&employeesCache[u].active!==false);
+  let present=0,late=0,absent=0,pending=0,rest=0,out=0;const rows=[];
+  uids.forEach(uid=>{
+   const e=employeesCache[uid],ds=dayStatus(date,e,rec[uid]);
+   if(ds.kind==="present"||ds.kind==="late")present++;
+   if(ds.kind==="late")late++;if(ds.kind==="absent")absent++;if(ds.kind==="pending")pending++;if(ds.kind==="rest")rest++;if(ds.co)out++;
+   rows.push({name:e.name,branch:(branchesCache[e.branchId]||{}).name||"-",sch:ds.isW?ds.eff.start+" - "+ds.eff.end:"راحة",inT:ds.ci?timeOfS(ds.inTs):"-",outT:ds.co?timeOfS(ds.outTs):"-",early:ds.earlySec,label:ds.label,cls:ds.cls});
   });
-  const missLabel=date<today?"غائبون":"لم يسجلوا بعد";
-  $("attStats").innerHTML='<div class="stat"><b>'+present+'</b><span>حاضرون</span></div><div class="stat"><b>'+late+'</b><span>متأخرون</span></div><div class="stat"><b>'+missing+'</b><span>'+missLabel+'</span></div><div class="stat"><b>'+out+'</b><span>سجلوا انصراف</span></div>';
+  $("attStats").innerHTML='<div class="stat"><b>'+present+'</b><span>حاضرون</span></div><div class="stat"><b>'+late+'</b><span>متأخرون</span></div><div class="stat"><b>'+absent+'</b><span>غائبون</span></div><div class="stat"><b>'+pending+'</b><span>لم يسجلوا بعد</span></div><div class="stat"><b>'+rest+'</b><span>راحة أسبوعية</span></div><div class="stat"><b>'+out+'</b><span>سجلوا انصراف</span></div>';
   if(!rows.length){$("attList").textContent="لا يوجد موظفون نشطون. أضف موظفين من تبويب «الموظفين».";}
   else{
-   $("attList").innerHTML='<div class="tblWrap"><table><tr><th>الموظف</th><th>الفرع</th><th>حضور</th><th>انصراف</th><th>الحالة</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.branch)+'</td><td>'+r.inT+'</td><td>'+r.outT+(r.early?' <span class="badge bwarn">مبكر '+r.early+' د</span>':"")+'</td><td><span class="badge '+r.cls+'">'+esc(r.label)+'</span></td></tr>').join("")+'</table></div>';
-   lastReportText="📊 تقرير الحضور — "+(currentCompany?currentCompany.name:"")+"\n📅 "+date+"\nحاضرون: "+present+" • متأخرون: "+late+" • "+missLabel+": "+missing+"\n"+rows.map((r,i)=>(i+1)+") "+r.name+" — "+r.label+" — حضور "+r.inT+" — انصراف "+r.outT).join("\n");
+   $("attList").innerHTML='<div class="tblWrap"><table><tr><th>الموظف</th><th>الفرع</th><th>الدوام</th><th>حضور</th><th>انصراف</th><th>خروج مبكر</th><th>الحالة</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.branch)+'</td><td>'+r.sch+'</td><td>'+r.inT+'</td><td>'+r.outT+'</td><td>'+(r.early>0?'<span class="badge bwarn">'+fmtDur(r.early)+'</span>':"-")+'</td><td><span class="badge '+r.cls+'">'+esc(r.label)+'</span></td></tr>').join("")+'</table></div>';
+   lastReportText="📊 تقرير الحضور — "+(currentCompany?currentCompany.name:"")+"\n📅 "+date+" ("+DAYN[dowOf(date)]+")\nحاضرون: "+present+" • متأخرون: "+late+" • غائبون: "+absent+" • لم يسجلوا: "+pending+"\n"+rows.map((r,i)=>(i+1)+") "+r.name+" — "+r.label+" — حضور "+r.inT+" — انصراف "+r.outT).join("\n");
    $("attCopyBtn").classList.remove("hidden");
   }
   $("attList").dataset.loaded="1";
  }catch(err){$("attList").textContent="تعذر تحميل التقرير: "+friendlyError(err);}
 }
-$("attCopyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(lastReportText);alert("تم نسخ التقرير ✅");}catch(e){const x=document.createElement("textarea");x.value=lastReportText;document.body.appendChild(x);x.select();try{document.execCommand("copy");alert("تم نسخ التقرير ✅");}catch(z){alert("تعذر النسخ");}document.body.removeChild(x);}};
+$("attCopyBtn").onclick=()=>copyText(lastReportText);
+
+/* ===== التقرير الشهري ===== */
+$("monLoadBtn").onclick=loadMonth;
+async function loadMonth(){
+ const mv=$("monMonth").value;if(!mv){alert("اختر الشهر أولاً.");return;}
+ $("monList").textContent="جار التحميل...";$("monDetail").innerHTML="";$("monStats").innerHTML="";["monCopyBtn","monCsvBtn","monCsv2Btn"].forEach(i=>$(i).classList.add("hidden"));
+ try{
+  const ym=mv.split("-").map(Number),n=new Date(ym[0],ym[1],0).getDate(),today=dayStr(new Date());
+  await loadEmployees();
+  const snap=await db.ref("attendance/"+currentCompanyId).orderByKey().startAt(mv+"-01").endAt(mv+"-"+p2(n)).once("value"),data=snap.val()||{};
+  const uids=Object.keys(employeesCache).filter(u=>{const e=employeesCache[u];if(e.role!=="employee")return false;return e.active!==false||Object.keys(data).some(d=>data[d]&&data[d][u]);}).sort((a,b)=>String(employeesCache[a].name).localeCompare(String(employeesCache[b].name),"ar"));
+  const rows=[],details={},T={present:0,absent:0,lateCount:0,lateSec:0,workedSec:0};
+  uids.forEach(uid=>{
+   const e=employeesCache[uid],list=[],S={uid,name:e.name,req:0,present:0,absent:0,lateCount:0,lateSec:0,earlySec:0,workedSec:0,otSec:0,noOut:0,extra:0};
+   for(let d=1;d<=n;d++){
+    const date=mv+"-"+p2(d);if(date>today)break;
+    const ds=dayStatus(date,e,(data[date]||{})[uid]);list.push(ds);
+    if(ds.isW&&ds.inRange)S.req++;
+    if(ds.kind==="present"||ds.kind==="late"){S.present++;if(!ds.isW)S.extra++;if(ds.lateSec>0){S.lateCount++;S.lateSec+=ds.lateSec;}S.earlySec+=ds.earlySec;S.workedSec+=ds.workedSec;S.otSec+=ds.otSec;if(!ds.co&&date<today)S.noOut++;}
+    else if(ds.kind==="absent")S.absent++;
+   }
+   rows.push(S);details[uid]=list;T.present+=S.present;T.absent+=S.absent;T.lateCount+=S.lateCount;T.lateSec+=S.lateSec;T.workedSec+=S.workedSec;
+  });
+  MON={mv,rows,details};
+  $("monStats").innerHTML='<div class="stat"><b>'+rows.length+'</b><span>عدد الموظفين</span></div><div class="stat"><b>'+T.present+'</b><span>إجمالي أيام الحضور</span></div><div class="stat"><b>'+T.absent+'</b><span>إجمالي أيام الغياب</span></div><div class="stat"><b>'+T.lateCount+'</b><span>مرات التأخير</span></div><div class="stat"><b>'+fmtDur(T.lateSec)+'</b><span>إجمالي وقت التأخير</span></div><div class="stat"><b>'+fmtDur(T.workedSec)+'</b><span>إجمالي ساعات العمل</span></div>';
+  if(!rows.length){$("monList").textContent="لا يوجد موظفون. أضف موظفين من تبويب «الموظفين».";return;}
+  $("monList").innerHTML='<div class="tblWrap"><table><tr><th>الموظف</th><th>أيام العمل</th><th>حضر</th><th>غاب</th><th>مرات التأخير</th><th>إجمالي التأخير</th><th>خروج مبكر</th><th>ساعات العمل</th><th>إضافي</th><th>بدون انصراف</th><th></th></tr>'+rows.map(S=>'<tr><td>'+esc(S.name)+'</td><td>'+S.req+'</td><td>'+S.present+'</td><td>'+(S.absent?'<span class="badge bbad">'+S.absent+'</span>':"0")+'</td><td>'+S.lateCount+'</td><td>'+fmtDur(S.lateSec)+'</td><td>'+fmtDur(S.earlySec)+'</td><td>'+fmtDur(S.workedSec)+'</td><td>'+fmtDur(S.otSec)+'</td><td>'+S.noOut+'</td><td><button class="secondary tblBtn" data-uid="'+esc(S.uid)+'">تفاصيل</button></td></tr>').join("")+'</table></div><p class="muted">«أيام العمل» = أيام الدوام المطلوبة من بداية الشهر (أو من تاريخ إضافة الموظف) حتى اليوم. التأخير يُحسب من بداية الدوام بعد انتهاء السماح.</p>';
+  ["monCopyBtn","monCsvBtn","monCsv2Btn"].forEach(i=>$(i).classList.remove("hidden"));
+ }catch(err){$("monList").textContent="تعذر تحميل التقرير الشهري: "+friendlyError(err);}
+}
+$("monList").addEventListener("click",ev=>{const b=ev.target.closest("[data-uid]");if(!b||!MON)return;showMonthDetail(b.getAttribute("data-uid"));});
+function showMonthDetail(uid){
+ const list=MON.details[uid],S=MON.rows.find(r=>r.uid===uid);if(!list||!S)return;
+ $("monDetail").innerHTML='<div class="card"><h2>تفاصيل: '+esc(S.name)+' — '+MON.mv+'</h2><div class="tblWrap"><table><tr><th>التاريخ</th><th>اليوم</th><th>الحالة</th><th>حضور</th><th>انصراف</th><th>خروج مبكر</th><th>ساعات العمل</th><th>إضافي</th></tr>'+list.map(ds=>'<tr><td>'+ds.date+'</td><td>'+DAYN[dowOf(ds.date)]+'</td><td><span class="badge '+ds.cls+'">'+esc(ds.label)+'</span></td><td>'+(ds.ci?timeOfS(ds.inTs):"-")+'</td><td>'+(ds.co?timeOfS(ds.outTs):"-")+'</td><td>'+(ds.earlySec>0?fmtDur(ds.earlySec):"-")+'</td><td>'+(ds.workedSec>0?fmtDur(ds.workedSec):"-")+'</td><td>'+(ds.otSec>0?fmtDur(ds.otSec):"-")+'</td></tr>').join("")+'</table></div></div>';
+ $("monDetail").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("monCopyBtn").onclick=()=>{if(!MON)return;copyText("📊 التقرير الشهري — "+(currentCompany?currentCompany.name:"")+"\n📅 "+MON.mv+"\n"+MON.rows.map((S,i)=>(i+1)+") "+S.name+": حضر "+S.present+" من "+S.req+" • غاب "+S.absent+" • تأخر "+S.lateCount+" مرة ("+fmtDur(S.lateSec)+") • خروج مبكر "+fmtDur(S.earlySec)+" • ساعات العمل "+fmtDur(S.workedSec)+(S.otSec?" • إضافي "+fmtDur(S.otSec):"")+(S.noOut?" • بدون انصراف "+S.noOut:"")).join("\n"));};
+$("monCsvBtn").onclick=()=>{if(!MON)return;saveCsv("attendance-summary-"+MON.mv+".csv",[["الموظف","أيام العمل المطلوبة","أيام الحضور","أيام الغياب","مرات التأخير","إجمالي التأخير (ثانية)","إجمالي التأخير","خروج مبكر (ثانية)","خروج مبكر","ساعات العمل (ثانية)","ساعات العمل","ساعات العمل (رقم)","إضافي (ثانية)","إضافي","أيام بدون انصراف","أيام حضور في الراحة"]].concat(MON.rows.map(S=>[S.name,S.req,S.present,S.absent,S.lateCount,S.lateSec,fmtDur(S.lateSec),S.earlySec,fmtDur(S.earlySec),S.workedSec,fmtDur(S.workedSec),(S.workedSec/3600).toFixed(2),S.otSec,fmtDur(S.otSec),S.noOut,S.extra])));};
+$("monCsv2Btn").onclick=()=>{if(!MON)return;const rows=[["الموظف","التاريخ","اليوم","الحالة","حضور","انصراف","التأخير (ثانية)","التأخير","خروج مبكر (ثانية)","ساعات العمل (ثانية)","ساعات العمل","إضافي (ثانية)"]];MON.rows.forEach(S=>{MON.details[S.uid].forEach(ds=>rows.push([S.name,ds.date,DAYN[dowOf(ds.date)],KINDAR[ds.kind]+(ds.kind!=="rest"&&!ds.isW?" (يوم راحة)":""),ds.ci?timeOfS(ds.inTs):"",ds.co?timeOfS(ds.outTs):"",ds.lateSec,fmtDur(ds.lateSec),ds.earlySec,ds.workedSec,fmtDur(ds.workedSec),ds.otSec]));});saveCsv("attendance-details-"+MON.mv+".csv",rows);};
 
 /* ===== شاشة الموظف ===== */
 async function renderEmployee(member){
@@ -351,37 +505,38 @@ async function renderEmployee(member){
  const company=cs.val(),me=es.val();
  if(!company||!me){showView("pendingView");$("pendingStatus").textContent="تعذر العثور على بياناتك. تواصل مع مدير الشركة.";return;}
  if(!company.active||me.active===false){showView("pendingView");$("pendingStatus").textContent=!company.active?"الشركة موقوفة حالياً. تواصل مع المدير.":"حسابك موقوف. تواصل مع المدير.";return;}
- currentCompany=company;myBranchId=me.branchId||"";myBranch=(company.settings&&company.settings.branches||{})[myBranchId]||null;
+ currentCompany=company;myEmp=me;myBranchId=me.branchId||"";branchesCache=(company.settings&&company.settings.branches)||{};myBranch=branchesCache[myBranchId]||null;
  $("empWelcome").textContent="أهلاً "+me.name;
- $("empBranchInfo").textContent=myBranch?(company.name+" — "+myBranch.name+" | الدوام "+myBranch.workStart+" - "+myBranch.workEnd):company.name;
+ $("empBranchInfo").textContent=myBranch?(company.name+" — "+myBranch.name+"\n"+schedText(me)):company.name;
+ $("empBranchInfo").style.whiteSpace="pre-line";
  showView("employeeView");
  await refreshEmployeeToday();await loadMyHistory();
 }
 async function refreshEmployeeToday(){
- const date=dayStr(new Date()),box=$("empToday");
+ const now=new Date(),date=dayStr(now),box=$("empToday");
  if(!myBranch){box.textContent="لم يحدد المدير فرعك بعد. تواصل معه.";box.className="notice error";$("checkInBtn").disabled=true;$("checkOutBtn").disabled=true;return;}
  try{
-  const snap=await db.ref("attendance/"+currentCompanyId+"/"+date+"/"+currentUser.uid).once("value"),r=snap.val()||{},ci=r.checkIn,co=r.checkOut;
-  let t="📅 "+date+"\n";
-  t+=ci?"✅ حضور: "+timeOf(ci.ts)+(ci.lateMinutes>0?" (متأخر "+ci.lateMinutes+" دقيقة)":" (في الموعد)"):"لم تسجل حضورك بعد.";
-  if(co)t+="\n🚪 انصراف: "+timeOf(co.ts)+(co.earlyMinutes>0?" (مبكر "+co.earlyMinutes+" دقيقة)":"");
-  box.textContent=t;box.style.whiteSpace="pre-line";box.className="notice"+(ci&&!co?" successNotice":"");
-  $("checkInBtn").disabled=!!ci;$("checkOutBtn").disabled=!ci||!!co;
+  const snap=await db.ref("attendance/"+currentCompanyId+"/"+date+"/"+currentUser.uid).once("value"),r=snap.val()||{},eff=effSched(myEmp,myBranch),st=recStats(date,r,eff);
+  let t="📅 "+DAYN[now.getDay()]+" "+date+"\n"+(eff.days.includes(now.getDay())?"⏰ دوامك اليوم: "+eff.start+" - "+eff.end:"🛏️ اليوم راحة أسبوعية لك")+"\n";
+  t+=st.ci?"✅ حضور: "+timeOfS(st.inTs)+(st.lateSec>0?" — متأخر "+fmtDur(st.lateSec):" — في الموعد"):"لم تسجل حضورك بعد.";
+  if(st.co){t+="\n🚪 انصراف: "+timeOfS(st.outTs)+(st.earlySec>0?" — مبكر "+fmtDur(st.earlySec):"")+(st.otSec>0?" — إضافي "+fmtDur(st.otSec):"");t+="\n⏱️ مدة العمل: "+fmtDur(st.workedSec);}
+  box.textContent=t;box.style.whiteSpace="pre-line";box.className="notice"+(st.ci&&!st.co?" successNotice":"");
+  $("checkInBtn").disabled=!!st.ci;$("checkOutBtn").disabled=!st.ci||!!st.co;
  }catch(err){box.textContent="تعذر تحميل حالة اليوم: "+friendlyError(err);box.className="notice error";}
 }
 async function doAttendance(type){
  const btn=type==="checkIn"?$("checkInBtn"):$("checkOutBtn");btn.disabled=true;
  try{
   if(!myBranch)throw new Error("لم يحدد المدير فرعك بعد.");
+  const eff=effSched(myEmp,myBranch),nowD=new Date();
+  if(!eff.days.includes(nowD.getDay())&&!confirm("اليوم ليس من أيام دوامك. هل تريد تسجيل "+(type==="checkIn"?"الحضور":"الانصراف")+" على أي حال؟")){await refreshEmployeeToday();return;}
   setMsg("empMsg","⏳ جاري تحديد موقعك...");
   const pos=await getPos(),lat=pos.coords.latitude,lng=pos.coords.longitude,acc=pos.coords.accuracy||0;
   if(acc>200)throw new Error("دقة الموقع ضعيفة ("+Math.round(acc)+" متر). اخرج لمكان مفتوح وتأكد من تشغيل GPS وحاول مرة أخرى.");
   const d=metersBetween(lat,lng,Number(myBranch.latitude),Number(myBranch.longitude));
   if(d>Number(myBranch.radiusMeters))throw new Error("أنت بعيد عن الفرع بمسافة "+Math.round(d)+" متر، والنطاق المسموح "+myBranch.radiusMeters+" متر.");
-  const now=new Date(),mins=now.getHours()*60+now.getMinutes(),date=dayStr(now);
-  const payload={ts:TS,lat,lng,accuracy:Math.round(acc),distance:Math.round(d),branchId:myBranchId,branchName:myBranch.name||""};
-  if(type==="checkIn"){const start=minOf(myBranch.workStart),grace=Number(myBranch.graceMinutes)||0;payload.lateMinutes=mins>start+grace?mins-start:0;}
-  else payload.earlyMinutes=Math.max(0,minOf(myBranch.workEnd)-mins);
+  const date=dayStr(new Date());
+  const payload={ts:TS,lat,lng,accuracy:Math.round(acc),distance:Math.round(d),branchId:myBranchId,branchName:myBranch.name||"",schedStart:eff.start,schedEnd:eff.end,graceMinutes:eff.grace};
   await db.ref("attendance/"+currentCompanyId+"/"+date+"/"+currentUser.uid+"/"+type).set(payload);
   setMsg("empMsg",type==="checkIn"?"تم تسجيل حضورك ✅":"تم تسجيل انصرافك ✅","success");
   await refreshEmployeeToday();await loadMyHistory();
@@ -393,11 +548,9 @@ async function loadMyHistory(){
  try{
   const days=[];for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);days.push(dayStr(d));}
   const snaps=await Promise.all(days.map(d=>db.ref("attendance/"+currentCompanyId+"/"+d+"/"+currentUser.uid).once("value")));
-  const today=dayStr(new Date());
-  $("empHistory").innerHTML='<div class="tblWrap"><table><tr><th>اليوم</th><th>حضور</th><th>انصراف</th><th>الحالة</th></tr>'+snaps.map((s,i)=>{
-   const r=s.val()||{},ci=r.checkIn,co=r.checkOut;let label,cls;
-   if(ci){if(ci.lateMinutes>0){label="متأخر "+ci.lateMinutes+" د";cls="bwarn";}else{label="حاضر";cls="bok";}}else if(days[i]===today){label="لم يسجل";cls="bmut";}else{label="لا يوجد";cls="bmut";}
-   return '<tr><td>'+days[i]+'</td><td>'+(ci?timeOf(ci.ts):"-")+'</td><td>'+(co?timeOf(co.ts):"-")+'</td><td><span class="badge '+cls+'">'+label+'</span></td></tr>';
+  $("empHistory").innerHTML='<div class="tblWrap"><table><tr><th>اليوم</th><th>حضور</th><th>انصراف</th><th>ساعات العمل</th><th>الحالة</th></tr>'+snaps.map((s,i)=>{
+   const ds=dayStatus(days[i],myEmp,s.val()||{});
+   return '<tr><td>'+DAYN[dowOf(days[i])]+" "+days[i].slice(5)+'</td><td>'+(ds.ci?timeOfS(ds.inTs):"-")+'</td><td>'+(ds.co?timeOfS(ds.outTs):"-")+'</td><td>'+(ds.workedSec>0?fmtDur(ds.workedSec):"-")+'</td><td><span class="badge '+ds.cls+'">'+esc(ds.label)+'</span></td></tr>';
   }).join("")+'</table></div>';
  }catch(err){$("empHistory").textContent="تعذر تحميل السجل: "+friendlyError(err);}
 }
