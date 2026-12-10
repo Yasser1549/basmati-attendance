@@ -177,6 +177,13 @@ footer{text-align:center;padding:20px;color:#94a3b8;font-size:12px}
   <div id="empMsg" class="notice hidden"></div>
   <p class="muted">لازم تفعّل GPS وتسمح للتطبيق بالموقع، وتكون داخل نطاق فرعك.</p>
  </div>
+ <div class="card">
+  <h2>📊 ملخص الشهر</h2>
+  <div class="field"><label>اختر الشهر</label><input id="myMonth" type="month"></div>
+  <button class="btn" type="button" id="myMonthBtn">عرض الملخص</button>
+  <div class="grid" id="myMonStats" style="margin-top:12px"></div>
+  <div id="myMonList" class="muted"></div>
+ </div>
  <div class="card"><h2>آخر 7 أيام</h2><div id="empHistory">جار التحميل...</div></div>
 </section>
 
@@ -459,7 +466,7 @@ async function loadAttendance(){
 }
 $("attCopyBtn").onclick=()=>copyText(lastReportText);
 
-/* ===== التقرير الشهري ===== */
+/* ===== التقرير الشهري (المدير) ===== */
 $("monLoadBtn").onclick=loadMonth;
 async function loadMonth(){
  const mv=$("monMonth").value;if(!mv){alert("اختر الشهر أولاً.");return;}
@@ -509,8 +516,9 @@ async function renderEmployee(member){
  $("empWelcome").textContent="أهلاً "+me.name;
  $("empBranchInfo").textContent=myBranch?(company.name+" — "+myBranch.name+"\n"+schedText(me)):company.name;
  $("empBranchInfo").style.whiteSpace="pre-line";
+ if(!$("myMonth").value)$("myMonth").value=dayStr(new Date()).slice(0,7);
  showView("employeeView");
- await refreshEmployeeToday();await loadMyHistory();
+ await refreshEmployeeToday();await loadMyHistory();await loadMyMonth();
 }
 async function refreshEmployeeToday(){
  const now=new Date(),date=dayStr(now),box=$("empToday");
@@ -539,7 +547,7 @@ async function doAttendance(type){
   const payload={ts:TS,lat,lng,accuracy:Math.round(acc),distance:Math.round(d),branchId:myBranchId,branchName:myBranch.name||"",schedStart:eff.start,schedEnd:eff.end,graceMinutes:eff.grace};
   await db.ref("attendance/"+currentCompanyId+"/"+date+"/"+currentUser.uid+"/"+type).set(payload);
   setMsg("empMsg",type==="checkIn"?"تم تسجيل حضورك ✅":"تم تسجيل انصرافك ✅","success");
-  await refreshEmployeeToday();await loadMyHistory();
+  await refreshEmployeeToday();await loadMyHistory();await loadMyMonth();
  }catch(err){setMsg("empMsg",err.message&&!/permission_denied/i.test(err.message)?err.message:"تعذر التسجيل: ربما سجلت من قبل أو الشركة موقوفة.","error");await refreshEmployeeToday();}
 }
 $("checkInBtn").onclick=()=>doAttendance("checkIn");
@@ -553,6 +561,28 @@ async function loadMyHistory(){
    return '<tr><td>'+DAYN[dowOf(days[i])]+" "+days[i].slice(5)+'</td><td>'+(ds.ci?timeOfS(ds.inTs):"-")+'</td><td>'+(ds.co?timeOfS(ds.outTs):"-")+'</td><td>'+(ds.workedSec>0?fmtDur(ds.workedSec):"-")+'</td><td><span class="badge '+ds.cls+'">'+esc(ds.label)+'</span></td></tr>';
   }).join("")+'</table></div>';
  }catch(err){$("empHistory").textContent="تعذر تحميل السجل: "+friendlyError(err);}
+}
+
+/* ===== ملخص الشهر (الموظف) ===== */
+$("myMonthBtn").onclick=loadMyMonth;
+async function loadMyMonth(){
+ const mv=$("myMonth").value||dayStr(new Date()).slice(0,7);
+ $("myMonList").textContent="جار التحميل...";$("myMonStats").innerHTML="";
+ try{
+  const ym=mv.split("-").map(Number),n=new Date(ym[0],ym[1],0).getDate(),today=dayStr(new Date()),dates=[];
+  for(let d=1;d<=n;d++){const ds=mv+"-"+p2(d);if(ds>today)break;dates.push(ds);}
+  if(!dates.length){$("myMonList").textContent="هذا الشهر لم يبدأ بعد.";return;}
+  const snaps=await Promise.all(dates.map(d=>db.ref("attendance/"+currentCompanyId+"/"+d+"/"+currentUser.uid).once("value")));
+  const S={req:0,present:0,absent:0,lateCount:0,lateSec:0,earlySec:0,workedSec:0,otSec:0,noOut:0},list=[];
+  snaps.forEach((s,i)=>{
+   const date=dates[i],ds=dayStatus(date,myEmp,s.val()||{});list.push(ds);
+   if(ds.isW&&ds.inRange)S.req++;
+   if(ds.kind==="present"||ds.kind==="late"){S.present++;if(ds.lateSec>0){S.lateCount++;S.lateSec+=ds.lateSec;}S.earlySec+=ds.earlySec;S.workedSec+=ds.workedSec;S.otSec+=ds.otSec;if(!ds.co&&date<today)S.noOut++;}
+   else if(ds.kind==="absent")S.absent++;
+  });
+  $("myMonStats").innerHTML='<div class="stat"><b>'+S.req+'</b><span>أيام العمل المطلوبة</span></div><div class="stat"><b>'+S.present+'</b><span>أيام الحضور</span></div><div class="stat"><b>'+S.absent+'</b><span>أيام الغياب</span></div><div class="stat"><b>'+S.lateCount+'</b><span>مرات التأخير</span></div><div class="stat"><b>'+fmtDur(S.lateSec)+'</b><span>إجمالي وقت التأخير</span></div><div class="stat"><b>'+fmtDur(S.earlySec)+'</b><span>إجمالي الخروج المبكر</span></div><div class="stat"><b>'+fmtDur(S.workedSec)+'</b><span>إجمالي ساعات العمل</span></div><div class="stat"><b>'+fmtDur(S.otSec)+'</b><span>إجمالي الإضافي</span></div>';
+  $("myMonList").innerHTML='<div class="tblWrap"><table><tr><th>التاريخ</th><th>اليوم</th><th>الحالة</th><th>حضور</th><th>انصراف</th><th>ساعات العمل</th></tr>'+list.map(ds=>'<tr><td>'+ds.date.slice(5)+'</td><td>'+DAYN[dowOf(ds.date)]+'</td><td><span class="badge '+ds.cls+'">'+esc(ds.label)+'</span></td><td>'+(ds.ci?timeOfS(ds.inTs):"-")+'</td><td>'+(ds.co?timeOfS(ds.outTs):"-")+'</td><td>'+(ds.workedSec>0?fmtDur(ds.workedSec):"-")+'</td></tr>').join("")+'</table></div>'+(S.noOut?'<p class="muted">عندك '+S.noOut+' يوم نسيت فيه تسجيل الانصراف.</p>':"");
+ }catch(err){$("myMonList").textContent="تعذر تحميل الملخص: "+friendlyError(err);}
 }
 
 /* ===== توجيه المستخدم ===== */
