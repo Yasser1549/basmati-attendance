@@ -76,7 +76,7 @@ footer{text-align:center;padding:20px;color:#94a3b8;font-size:12px}
    </form>
    <div id="authMessage" class="notice hidden"></div>
   </div>
-  <div class="card"><h2>مميزات المنصة</h2><p class="muted">✔ إدارة عدة شركات من منصة واحدة.<br>✔ حساب مستقل لكل شركة.<br>✔ إدارة الفروع والموظفين وجدول دوام لكل موظف.<br>✔ تحديد موقع كل فرع ونطاق الحضور.<br>✔ تسجيل الحضور والانصراف بالموقع وتقارير يومية وشهرية.</p><div class="notice">الاشتراك مجاني في المرحلة الحالية. طلب إضافة الشركة يحتاج موافقة مالك المنصة.</div></div>
+  <div class="card"><h2>مميزات المنصة</h2><p class="muted">✔ إدارة عدة شركات من منصة واحدة.<br>✔ حساب مستقل لكل شركة.<br>✔ إدارة الفروع والموظفين وجدول دوام لكل موظف (نهاري وليلي).<br>✔ تحديد موقع كل فرع ونطاق الحضور.<br>✔ تسجيل الحضور والانصراف بالموقع وتقارير يومية وشهرية.</p><div class="notice">الاشتراك مجاني في المرحلة الحالية. طلب إضافة الشركة يحتاج موافقة مالك المنصة.</div></div>
  </div>
 </section>
 
@@ -106,6 +106,7 @@ footer{text-align:center;padding:20px;color:#94a3b8;font-size:12px}
    <div class="field"><label>نطاق السماح بالمتر</label><input id="branchRadius" type="number" min="20" max="2000" value="100"></div>
    <div class="field"><label>بداية الدوام</label><input id="branchStart" type="time" value="09:00"></div>
    <div class="field"><label>نهاية الدوام</label><input id="branchEnd" type="time" value="17:00"></div>
+   <p class="muted">لو نهاية الدوام أقل من البداية (مثال: 20:00 إلى 06:00) يُعتبر دوام ليلي ينتهي صباح اليوم التالي.</p>
    <div class="field"><label>سماح التأخير بالدقائق</label><input id="branchGrace" type="number" min="0" max="180" value="15"></div>
    <button class="secondary btn" type="button" id="getLocationBtn">تحديد موقعي الحالي من الهاتف</button>
    <button class="btn" type="button" id="saveBranchBtn">حفظ الفرع</button>
@@ -141,6 +142,7 @@ footer{text-align:center;padding:20px;color:#94a3b8;font-size:12px}
     <h2>تقرير الحضور اليومي</h2>
     <div class="field"><label>اختر اليوم</label><input id="attDate" type="date"></div>
     <button class="btn" type="button" id="attLoadBtn">عرض التقرير</button>
+    <p class="muted">الوردية الليلية تظهر في اليوم اللي بدأت فيه، حتى لو انصرافها صباح اليوم التالي.</p>
    </div>
    <div class="grid" id="attStats"></div>
    <div class="card">
@@ -246,7 +248,10 @@ function effSched(e,b){
  const days=String(s.days!=null?s.days:"6,0,1,2,3,4").split(",").filter(x=>x!=="").map(Number);
  return {days,start:s.start||(b&&b.workStart)||"09:00",end:s.end||(b&&b.workEnd)||"17:00",grace:s.grace!=null?Number(s.grace):(b&&b.graceMinutes!=null?Number(b.graceMinutes):0),customHours:!!(s.start&&s.end)};
 }
-function schedText(e){const f=effSched(e,branchesCache[e.branchId]);return "الدوام: "+DAYORD.filter(d=>f.days.includes(d)).map(d=>DAYN[d]).join("، ")+" | "+f.start+" - "+f.end+" | سماح "+f.grace+" د"+(f.customHours?"":" (دوام الفرع)");}
+function isOver(start,end){return minOf(end)<=minOf(start);}
+function rangeTxt(f){return f.start+" - "+f.end+(isOver(f.start,f.end)?" 🌙 ليلي":"");}
+function shiftEnd(date,start,end){const d=dateAt(date,end);if(isOver(start,end))d.setDate(d.getDate()+1);return d;}
+function schedText(e){const f=effSched(e,branchesCache[e.branchId]);return "الدوام: "+DAYORD.filter(d=>f.days.includes(d)).map(d=>DAYN[d]).join("، ")+" | "+rangeTxt(f)+" | سماح "+f.grace+" د"+(f.customHours?"":" (دوام الفرع)");}
 function recStats(date,rec,eff){
  const ci=rec&&rec.checkIn,co=rec&&rec.checkOut,o={ci,co,inTs:ci?ci.ts:0,outTs:co?co.ts:0,lateSec:0,earlySec:0,workedSec:0,otSec:0};
  if(ci){
@@ -255,30 +260,30 @@ function recStats(date,rec,eff){
   else{const diff=(ci.ts-dateAt(date,st).getTime())/1000;o.lateSec=diff>gr*60?Math.floor(diff):0;}
  }
  if(co){
-  const en=co.schedEnd||(ci&&ci.schedEnd)||eff.end;
+  const stt=(ci&&ci.schedStart)||eff.start,en=co.schedEnd||(ci&&ci.schedEnd)||eff.end;
   if(!co.schedEnd&&!(ci&&ci.schedEnd)&&co.earlyMinutes!=null)o.earlySec=Number(co.earlyMinutes)*60;
-  else{const diff=(dateAt(date,en).getTime()-co.ts)/1000;o.earlySec=diff>0?Math.floor(diff):0;o.otSec=diff<0?Math.floor(-diff):0;}
+  else{const diff=(shiftEnd(date,stt,en).getTime()-co.ts)/1000;o.earlySec=diff>0?Math.floor(diff):0;o.otSec=diff<0?Math.floor(-diff):0;}
   if(ci)o.workedSec=Math.max(0,Math.floor((co.ts-ci.ts)/1000));
  }
  return o;
 }
 function dayStatus(date,e,rec){
- const eff=effSched(e,branchesCache[e.branchId]),isW=eff.days.includes(dowOf(date)),st=recStats(date,rec,eff),today=dayStr(new Date());
- const created=e.createdAt?dayStr(new Date(e.createdAt)):"0000-00-00",inRange=date>=created;
+ const eff=effSched(e,branchesCache[e.branchId]),isW=eff.days.includes(dowOf(date)),st=recStats(date,rec,eff);
+ const created=e.createdAt?dayStr(new Date(e.createdAt)):"0000-00-00",inRange=date>=created,ended=new Date()>shiftEnd(date,eff.start,eff.end);
  let kind,label,cls;
  if(st.ci){if(st.lateSec>0){kind="late";label="متأخر "+fmtDur(st.lateSec);cls="bwarn";}else{kind="present";label="حاضر";cls="bok";}if(!isW)label+=" (يوم راحة)";}
  else if(!isW||!inRange){kind="rest";label=inRange?"راحة أسبوعية":"-";cls="bmut";}
- else if(date<today||(date===today&&new Date()>dateAt(date,eff.end))){kind="absent";label="غائب";cls="bbad";}
+ else if(ended){kind="absent";label="غائب";cls="bbad";}
  else{kind="pending";label="لم يسجل";cls="bmut";}
- return Object.assign({kind,label,cls,isW,inRange,eff,date},st);
+ return Object.assign({kind,label,cls,isW,inRange,ended,eff,date},st);
 }
 const KINDAR={present:"حاضر",late:"متأخر",absent:"غائب",rest:"راحة",pending:"لم يسجل"};
 
 /* ===== نموذج جدول الدوام (مشترك) ===== */
 function schedHtml(p,s,b){
  const f=effSched({schedule:s},b),has=s||{};
- return '<p class="muted">دوام الفرع: '+(b?esc(b.workStart)+" - "+esc(b.workEnd)+" | سماح "+esc(b.graceMinutes)+" د":"غير محدد")+'. اترك الساعات والسماح فارغة لاستخدام دوام الفرع.</p>'+
- '<label>أيام العمل</label><div class="daysGrid">'+DAYORD.map(d=>'<label class="chk"><input type="checkbox" id="'+p+'d'+d+'"'+(f.days.includes(d)?" checked":"")+'> '+DAYN[d]+'</label>').join("")+'</div>'+
+ return '<p class="muted">دوام الفرع: '+(b?esc(b.workStart)+" - "+esc(b.workEnd)+" | سماح "+esc(b.graceMinutes)+" د":"غير محدد")+'. اترك الساعات والسماح فارغة لاستخدام دوام الفرع. لو النهاية أقل من البداية (مثال 20:00 إلى 06:00) يُعتبر دوام ليلي.</p>'+
+ '<label>أيام العمل (اليوم اللي تبدأ فيه الوردية)</label><div class="daysGrid">'+DAYORD.map(d=>'<label class="chk"><input type="checkbox" id="'+p+'d'+d+'"'+(f.days.includes(d)?" checked":"")+'> '+DAYN[d]+'</label>').join("")+'</div>'+
  '<div class="field"><label>بداية الدوام</label><input id="'+p+'start" type="time" value="'+esc(has.start||"")+'"></div>'+
  '<div class="field"><label>نهاية الدوام</label><input id="'+p+'end" type="time" value="'+esc(has.end||"")+'"></div>'+
  '<div class="field"><label>سماح التأخير بالدقائق</label><input id="'+p+'grace" type="number" min="0" max="180" value="'+(has.grace!=null?esc(has.grace):"")+'"></div>';
@@ -288,7 +293,7 @@ function readSched(p){
  if(!days.length)throw new Error("اختر يوم عمل واحد على الأقل.");
  const s=$(p+"start").value,en=$(p+"end").value,g=$(p+"grace").value,o={days:days.join(",")};
  if((s&&!en)||(!s&&en))throw new Error("حدد بداية ونهاية الدوام معاً أو اتركهما فارغين.");
- if(s&&minOf(en)<=minOf(s))throw new Error("نهاية الدوام لازم تكون بعد البداية (الدوام الليلي غير مدعوم حالياً).");
+ if(s&&minOf(en)===minOf(s))throw new Error("بداية ونهاية الدوام متطابقتان.");
  if(s){o.start=s;o.end=en;}
  if(g!==""){const n=Number(g);if(!Number.isFinite(n)||n<0||n>180)throw new Error("سماح التأخير من 0 إلى 180 دقيقة.");o.grace=n;}
  return o;
@@ -352,7 +357,7 @@ async function loadBranches(){
   if(!Object.keys(branches).length){$("branchesList").textContent="لم تتم إضافة فروع حتى الآن.";return;}
   Object.entries(branches).forEach(([id,b])=>{
    const box=document.createElement("div");box.className="item";const title=document.createElement("h3");title.textContent=b.name||"فرع";
-   const details=document.createElement("p");details.className="muted";details.textContent="الموقع: "+Number(b.latitude).toFixed(6)+", "+Number(b.longitude).toFixed(6)+" | النطاق: "+b.radiusMeters+" متر | الدوام: "+b.workStart+" - "+b.workEnd+" | سماح التأخير: "+b.graceMinutes+" دقيقة";
+   const details=document.createElement("p");details.className="muted";details.textContent="الموقع: "+Number(b.latitude).toFixed(6)+", "+Number(b.longitude).toFixed(6)+" | النطاق: "+b.radiusMeters+" متر | الدوام: "+b.workStart+" - "+b.workEnd+(isOver(b.workStart,b.workEnd)?" 🌙 ليلي":"")+" | سماح التأخير: "+b.graceMinutes+" دقيقة";
    const actions=document.createElement("div");actions.className="actions";const edit=document.createElement("button");edit.className="secondary";edit.textContent="تعديل الفرع";edit.onclick=()=>editBranch(id,b);
    const del=document.createElement("button");del.className="danger";del.textContent="حذف الفرع";del.onclick=async()=>{if(!confirm("هل تريد حذف هذا الفرع؟"))return;try{await db.ref("companies/"+currentCompanyId+"/settings/branches/"+id).remove();if(currentEditingBranchId===id)resetBranchForm();await loadBranches();await loadEmployees();}catch(e){alert("تعذر الحذف: "+friendlyError(e));}};
    actions.append(edit,del);box.append(title,details,actions);$("branchesList").append(box);
@@ -364,7 +369,7 @@ $("saveBranchBtn").onclick=async()=>{
  const button=$("saveBranchBtn");button.disabled=true;
  try{
   const name=$("branchName").value.trim(),latitude=Number($("branchLat").value),longitude=Number($("branchLng").value),radiusMeters=Number($("branchRadius").value),graceMinutes=Number($("branchGrace").value),workStart=$("branchStart").value,workEnd=$("branchEnd").value;
-  if(!name)throw new Error("اكتب اسم الفرع.");if($("branchLat").value===""||!Number.isFinite(latitude)||latitude< -90||latitude>90)throw new Error("خط العرض غير صحيح.");if($("branchLng").value===""||!Number.isFinite(longitude)||longitude< -180||longitude>180)throw new Error("خط الطول غير صحيح.");if(!Number.isFinite(radiusMeters)||radiusMeters<20||radiusMeters>2000)throw new Error("نطاق الحضور يجب أن يكون من 20 إلى 2000 متر.");if(!workStart||!workEnd)throw new Error("حدد بداية ونهاية الدوام.");if(minOf(workEnd)<=minOf(workStart))throw new Error("نهاية الدوام لازم تكون بعد البداية (الدوام الليلي غير مدعوم حالياً).");if(!Number.isFinite(graceMinutes)||graceMinutes<0||graceMinutes>180)throw new Error("سماح التأخير يجب أن يكون من 0 إلى 180 دقيقة.");
+  if(!name)throw new Error("اكتب اسم الفرع.");if($("branchLat").value===""||!Number.isFinite(latitude)||latitude< -90||latitude>90)throw new Error("خط العرض غير صحيح.");if($("branchLng").value===""||!Number.isFinite(longitude)||longitude< -180||longitude>180)throw new Error("خط الطول غير صحيح.");if(!Number.isFinite(radiusMeters)||radiusMeters<20||radiusMeters>2000)throw new Error("نطاق الحضور يجب أن يكون من 20 إلى 2000 متر.");if(!workStart||!workEnd)throw new Error("حدد بداية ونهاية الدوام.");if(minOf(workEnd)===minOf(workStart))throw new Error("بداية ونهاية الدوام متطابقتان.");if(!Number.isFinite(graceMinutes)||graceMinutes<0||graceMinutes>180)throw new Error("سماح التأخير يجب أن يكون من 0 إلى 180 دقيقة.");
   const branchData={name,latitude,longitude,radiusMeters,workStart,workEnd,graceMinutes,updatedAt:TS,updatedBy:currentUser.uid};
   if(currentEditingBranchId){await db.ref("companies/"+currentCompanyId+"/settings/branches/"+currentEditingBranchId).update(branchData);resetBranchForm();branchMessage("تم تعديل بيانات الفرع بنجاح.","success");}
   else{const branchId=db.ref("companies/"+currentCompanyId+"/settings/branches").push().key;branchData.createdAt=TS;branchData.createdBy=currentUser.uid;await db.ref("companies/"+currentCompanyId+"/settings/branches/"+branchId).set(branchData);resetBranchForm();branchMessage("تم حفظ الفرع بنجاح.","success");}
@@ -452,7 +457,7 @@ async function loadAttendance(){
    const e=employeesCache[uid],ds=dayStatus(date,e,rec[uid]);
    if(ds.kind==="present"||ds.kind==="late")present++;
    if(ds.kind==="late")late++;if(ds.kind==="absent")absent++;if(ds.kind==="pending")pending++;if(ds.kind==="rest")rest++;if(ds.co)out++;
-   rows.push({name:e.name,branch:(branchesCache[e.branchId]||{}).name||"-",sch:ds.isW?ds.eff.start+" - "+ds.eff.end:"راحة",inT:ds.ci?timeOfS(ds.inTs):"-",outT:ds.co?timeOfS(ds.outTs):"-",early:ds.earlySec,label:ds.label,cls:ds.cls});
+   rows.push({name:e.name,branch:(branchesCache[e.branchId]||{}).name||"-",sch:ds.isW?rangeTxt(ds.eff):"راحة",inT:ds.ci?timeOfS(ds.inTs):"-",outT:ds.co?timeOfS(ds.outTs):"-",early:ds.earlySec,label:ds.label,cls:ds.cls});
   });
   $("attStats").innerHTML='<div class="stat"><b>'+present+'</b><span>حاضرون</span></div><div class="stat"><b>'+late+'</b><span>متأخرون</span></div><div class="stat"><b>'+absent+'</b><span>غائبون</span></div><div class="stat"><b>'+pending+'</b><span>لم يسجلوا بعد</span></div><div class="stat"><b>'+rest+'</b><span>راحة أسبوعية</span></div><div class="stat"><b>'+out+'</b><span>سجلوا انصراف</span></div>';
   if(!rows.length){$("attList").textContent="لا يوجد موظفون نشطون. أضف موظفين من تبويب «الموظفين».";}
@@ -483,7 +488,7 @@ async function loadMonth(){
     const date=mv+"-"+p2(d);if(date>today)break;
     const ds=dayStatus(date,e,(data[date]||{})[uid]);list.push(ds);
     if(ds.isW&&ds.inRange)S.req++;
-    if(ds.kind==="present"||ds.kind==="late"){S.present++;if(!ds.isW)S.extra++;if(ds.lateSec>0){S.lateCount++;S.lateSec+=ds.lateSec;}S.earlySec+=ds.earlySec;S.workedSec+=ds.workedSec;S.otSec+=ds.otSec;if(!ds.co&&date<today)S.noOut++;}
+    if(ds.kind==="present"||ds.kind==="late"){S.present++;if(!ds.isW)S.extra++;if(ds.lateSec>0){S.lateCount++;S.lateSec+=ds.lateSec;}S.earlySec+=ds.earlySec;S.workedSec+=ds.workedSec;S.otSec+=ds.otSec;if(!ds.co&&ds.ended)S.noOut++;}
     else if(ds.kind==="absent")S.absent++;
    }
    rows.push(S);details[uid]=list;T.present+=S.present;T.absent+=S.absent;T.lateCount+=S.lateCount;T.lateSec+=S.lateSec;T.workedSec+=S.workedSec;
@@ -520,12 +525,21 @@ async function renderEmployee(member){
  showView("employeeView");
  await refreshEmployeeToday();await loadMyHistory();await loadMyMonth();
 }
+async function readShift(d){const s=await db.ref("attendance/"+currentCompanyId+"/"+d+"/"+currentUser.uid).once("value");return s.val()||{};}
+async function currentShift(){
+ const eff=effSched(myEmp,myBranch),now=new Date(),today=dayStr(now),over=isOver(eff.start,eff.end);
+ if(!over)return{date:today,rec:await readShift(today),eff,over};
+ const y=new Date(now.getTime());y.setDate(y.getDate()-1);const ys=dayStr(y),yr=await readShift(ys);
+ if(yr.checkIn&&!yr.checkOut&&now.getTime()-yr.checkIn.ts<20*3600*1000)return{date:ys,rec:yr,eff,over};
+ if(now.getHours()*60+now.getMinutes()<minOf(eff.end))return{date:ys,rec:yr,eff,over};
+ return{date:today,rec:await readShift(today),eff,over};
+}
 async function refreshEmployeeToday(){
- const now=new Date(),date=dayStr(now),box=$("empToday");
+ const box=$("empToday");
  if(!myBranch){box.textContent="لم يحدد المدير فرعك بعد. تواصل معه.";box.className="notice error";$("checkInBtn").disabled=true;$("checkOutBtn").disabled=true;return;}
  try{
-  const snap=await db.ref("attendance/"+currentCompanyId+"/"+date+"/"+currentUser.uid).once("value"),r=snap.val()||{},eff=effSched(myEmp,myBranch),st=recStats(date,r,eff);
-  let t="📅 "+DAYN[now.getDay()]+" "+date+"\n"+(eff.days.includes(now.getDay())?"⏰ دوامك اليوم: "+eff.start+" - "+eff.end:"🛏️ اليوم راحة أسبوعية لك")+"\n";
+  const sh=await currentShift(),date=sh.date,eff=sh.eff,st=recStats(date,sh.rec,eff);
+  let t="📅 "+DAYN[dowOf(date)]+" "+date+(sh.over?" (وردية ليلية)":"")+"\n"+(eff.days.includes(dowOf(date))?"⏰ الدوام: "+rangeTxt(eff):"🛏️ اليوم راحة أسبوعية لك")+"\n";
   t+=st.ci?"✅ حضور: "+timeOfS(st.inTs)+(st.lateSec>0?" — متأخر "+fmtDur(st.lateSec):" — في الموعد"):"لم تسجل حضورك بعد.";
   if(st.co){t+="\n🚪 انصراف: "+timeOfS(st.outTs)+(st.earlySec>0?" — مبكر "+fmtDur(st.earlySec):"")+(st.otSec>0?" — إضافي "+fmtDur(st.otSec):"");t+="\n⏱️ مدة العمل: "+fmtDur(st.workedSec);}
   box.textContent=t;box.style.whiteSpace="pre-line";box.className="notice"+(st.ci&&!st.co?" successNotice":"");
@@ -536,14 +550,15 @@ async function doAttendance(type){
  const btn=type==="checkIn"?$("checkInBtn"):$("checkOutBtn");btn.disabled=true;
  try{
   if(!myBranch)throw new Error("لم يحدد المدير فرعك بعد.");
-  const eff=effSched(myEmp,myBranch),nowD=new Date();
-  if(!eff.days.includes(nowD.getDay())&&!confirm("اليوم ليس من أيام دوامك. هل تريد تسجيل "+(type==="checkIn"?"الحضور":"الانصراف")+" على أي حال؟")){await refreshEmployeeToday();return;}
+  const sh=await currentShift(),eff=sh.eff,date=sh.date;
+  if(type==="checkIn"&&sh.rec.checkIn)throw new Error("سجلت حضورك بالفعل في هذه الوردية.");
+  if(type==="checkOut"&&!(sh.rec.checkIn&&!sh.rec.checkOut))throw new Error("لازم تسجل الحضور أولاً، أو أنك سجلت انصرافك بالفعل.");
+  if(!eff.days.includes(dowOf(date))&&!confirm("اليوم ليس من أيام دوامك. هل تريد تسجيل "+(type==="checkIn"?"الحضور":"الانصراف")+" على أي حال؟")){await refreshEmployeeToday();return;}
   setMsg("empMsg","⏳ جاري تحديد موقعك...");
   const pos=await getPos(),lat=pos.coords.latitude,lng=pos.coords.longitude,acc=pos.coords.accuracy||0;
   if(acc>200)throw new Error("دقة الموقع ضعيفة ("+Math.round(acc)+" متر). اخرج لمكان مفتوح وتأكد من تشغيل GPS وحاول مرة أخرى.");
   const d=metersBetween(lat,lng,Number(myBranch.latitude),Number(myBranch.longitude));
   if(d>Number(myBranch.radiusMeters))throw new Error("أنت بعيد عن الفرع بمسافة "+Math.round(d)+" متر، والنطاق المسموح "+myBranch.radiusMeters+" متر.");
-  const date=dayStr(new Date());
   const payload={ts:TS,lat,lng,accuracy:Math.round(acc),distance:Math.round(d),branchId:myBranchId,branchName:myBranch.name||"",schedStart:eff.start,schedEnd:eff.end,graceMinutes:eff.grace};
   await db.ref("attendance/"+currentCompanyId+"/"+date+"/"+currentUser.uid+"/"+type).set(payload);
   setMsg("empMsg",type==="checkIn"?"تم تسجيل حضورك ✅":"تم تسجيل انصرافك ✅","success");
@@ -577,7 +592,7 @@ async function loadMyMonth(){
   snaps.forEach((s,i)=>{
    const date=dates[i],ds=dayStatus(date,myEmp,s.val()||{});list.push(ds);
    if(ds.isW&&ds.inRange)S.req++;
-   if(ds.kind==="present"||ds.kind==="late"){S.present++;if(ds.lateSec>0){S.lateCount++;S.lateSec+=ds.lateSec;}S.earlySec+=ds.earlySec;S.workedSec+=ds.workedSec;S.otSec+=ds.otSec;if(!ds.co&&date<today)S.noOut++;}
+   if(ds.kind==="present"||ds.kind==="late"){S.present++;if(ds.lateSec>0){S.lateCount++;S.lateSec+=ds.lateSec;}S.earlySec+=ds.earlySec;S.workedSec+=ds.workedSec;S.otSec+=ds.otSec;if(!ds.co&&ds.ended)S.noOut++;}
    else if(ds.kind==="absent")S.absent++;
   });
   $("myMonStats").innerHTML='<div class="stat"><b>'+S.req+'</b><span>أيام العمل المطلوبة</span></div><div class="stat"><b>'+S.present+'</b><span>أيام الحضور</span></div><div class="stat"><b>'+S.absent+'</b><span>أيام الغياب</span></div><div class="stat"><b>'+S.lateCount+'</b><span>مرات التأخير</span></div><div class="stat"><b>'+fmtDur(S.lateSec)+'</b><span>إجمالي وقت التأخير</span></div><div class="stat"><b>'+fmtDur(S.earlySec)+'</b><span>إجمالي الخروج المبكر</span></div><div class="stat"><b>'+fmtDur(S.workedSec)+'</b><span>إجمالي ساعات العمل</span></div><div class="stat"><b>'+fmtDur(S.otSec)+'</b><span>إجمالي الإضافي</span></div>';
