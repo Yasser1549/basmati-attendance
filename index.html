@@ -48,6 +48,7 @@ td .tblBtn{padding:7px 12px;font-size:12px}
 .modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
 .modalBox{background:white;border-radius:16px;padding:18px;width:100%;max-width:440px;max-height:92vh;overflow:auto}
 footer{text-align:center;padding:20px;color:#94a3b8;font-size:12px}
+footer button{margin-top:10px}
 @media(min-width:700px){.columns{display:grid;grid-template-columns:1fr 1fr;gap:15px}}
 </style>
 </head>
@@ -61,22 +62,34 @@ footer{text-align:center;padding:20px;color:#94a3b8;font-size:12px}
   <div class="card">
    <div class="tabs"><button id="loginTab" class="active">تسجيل الدخول</button><button id="registerTab">إضافة شركة</button></div>
    <form id="loginForm">
-    <div class="field"><label>البريد الإلكتروني</label><input id="loginEmail" type="email" required></div>
+    <div class="field"><label>البريد الإلكتروني</label><input id="loginEmail" type="email" dir="ltr" required></div>
     <div class="field"><label>كلمة المرور</label><input id="loginPassword" type="password" required></div>
     <button class="btn" type="submit">تسجيل الدخول</button>
     <button class="secondary btn" type="button" id="forgotPassword">نسيت كلمة المرور؟</button>
+    <button class="success btn hidden" type="button" id="loginSupportBtn">💬 تواصل معنا واتساب لاستعادة حسابك</button>
    </form>
    <form id="registerForm" class="hidden">
     <div class="field"><label>اسم الشركة</label><input id="companyName" required maxlength="100"></div>
     <div class="field"><label>اسم المسؤول</label><input id="contactName" required maxlength="100"></div>
-    <div class="field"><label>البريد الإلكتروني</label><input id="registerEmail" type="email" required></div>
+    <div class="field"><label>البريد الإلكتروني (لازم يكون حقيقي — هيوصله رابط تأكيد)</label><input id="registerEmail" type="email" dir="ltr" required></div>
     <div class="field"><label>رقم الهاتف (اختياري)</label><input id="contactPhone" type="tel"></div>
     <div class="field"><label>كلمة المرور</label><input id="registerPassword" type="password" minlength="6" required></div>
+    <p class="muted">بإنشاء الحساب توافق على استخدام موقع الجهاز لحظة تسجيل الحضور والانصراف فقط.</p>
     <button class="btn" type="submit">إنشاء الحساب وإرسال الطلب</button>
    </form>
    <div id="authMessage" class="notice hidden"></div>
   </div>
   <div class="card"><h2>مميزات المنصة</h2><p class="muted">✔ إدارة عدة شركات من منصة واحدة.<br>✔ حساب مستقل لكل شركة.<br>✔ إدارة الفروع والموظفين وجدول دوام لكل موظف (نهاري وليلي).<br>✔ تحديد موقع كل فرع ونطاق الحضور.<br>✔ تسجيل الحضور والانصراف بالموقع وتقارير يومية وشهرية.</p><div class="notice">الاشتراك مجاني في المرحلة الحالية. طلب إضافة الشركة يحتاج موافقة مالك المنصة.</div></div>
+ </div>
+</section>
+
+<section id="verifyView" class="hidden">
+ <div class="card">
+  <div class="row"><h2>📧 تأكيد البريد الإلكتروني</h2><button class="secondary" onclick="logout()">خروج</button></div>
+  <div id="verifyText" class="notice"></div>
+  <button class="btn" type="button" id="verifyCheckBtn">✅ أكدت البريد — تحديث</button>
+  <button class="secondary btn" type="button" id="verifyResendBtn">📧 إعادة إرسال رابط التأكيد</button>
+  <button class="success btn hidden" type="button" id="verifySupportBtn">💬 مشكلة؟ تواصل معنا واتساب</button>
  </div>
 </section>
 
@@ -89,7 +102,7 @@ footer{text-align:center;padding:20px;color:#94a3b8;font-size:12px}
 
 <section id="companyView" class="hidden">
  <div class="row"><div><h2 id="companyWelcome">لوحة الشركة</h2><p class="muted">إدارة شركتك وفروعها وموظفيها.</p></div><button class="secondary" onclick="logout()">خروج</button></div>
- <div class="card"><h2>حالة الشركة</h2><div id="companyStatus" class="notice"></div></div>
+ <div class="card"><h2>حالة الشركة</h2><div id="companyStatus" class="notice"></div><button class="secondary btn" type="button" id="myResetBtnC">🔑 إرسال رابط تغيير كلمة مروري لبريدي</button></div>
  <div class="tabs" id="companyTabs">
   <button data-t="Br" class="active">🏢 الفروع</button>
   <button data-t="Em">👥 الموظفين</button>
@@ -119,9 +132,9 @@ footer{text-align:center;padding:20px;color:#94a3b8;font-size:12px}
  <div id="pEm" class="hidden">
   <div class="card">
    <h2>إضافة موظف</h2>
-   <p class="muted">أنشئ حساباً للموظف بالبريد وكلمة مرور، وسلّمها له ليدخل ويسجل حضوره. لازم تكون أضفت فرعاً واحداً على الأقل.</p>
+   <p class="muted">أنشئ حساباً للموظف بالبريد وكلمة مرور. لازم يكون بريداً حقيقياً: هيوصله رابط تأكيد ولازم يأكده قبل أول دخول، وعليه هيوصله رابط استعادة كلمة المرور لو نسيها. لازم تكون أضفت فرعاً واحداً على الأقل.</p>
    <div class="field"><label>اسم الموظف</label><input id="empName" maxlength="100"></div>
-   <div class="field"><label>البريد الإلكتروني</label><input id="empEmail" type="email" dir="ltr"></div>
+   <div class="field"><label>البريد الإلكتروني (حقيقي)</label><input id="empEmail" type="email" dir="ltr"></div>
    <div class="field"><label>كلمة المرور (6 أحرف على الأقل)</label><input id="empPassword" type="text" dir="ltr" autocomplete="off"></div>
    <div class="field"><label>رقم الهاتف (اختياري)</label><input id="empPhone" type="tel"></div>
    <div class="field"><label>المسمى الوظيفي (اختياري)</label><input id="empTitle" maxlength="80"></div>
@@ -177,7 +190,7 @@ footer{text-align:center;padding:20px;color:#94a3b8;font-size:12px}
   <button class="btn btnIn big" type="button" id="checkInBtn">✅ تسجيل حضور</button>
   <button class="btn btnOut big" type="button" id="checkOutBtn">🚪 تسجيل انصراف</button>
   <div id="empMsg" class="notice hidden"></div>
-  <p class="muted">لازم تفعّل GPS وتسمح للتطبيق بالموقع، وتكون داخل نطاق فرعك.</p>
+  <p class="muted">لازم تفعّل GPS وتسمح للتطبيق بالموقع، وتكون داخل نطاق فرعك. الموقع بيُستخدم لحظة التسجيل فقط.</p>
  </div>
  <div class="card">
   <h2>📊 ملخص الشهر</h2>
@@ -187,6 +200,7 @@ footer{text-align:center;padding:20px;color:#94a3b8;font-size:12px}
   <div id="myMonList" class="muted"></div>
  </div>
  <div class="card"><h2>آخر 7 أيام</h2><div id="empHistory">جار التحميل...</div></div>
+ <div class="card"><h2>🔑 حسابي</h2><p class="muted" id="myAccInfo"></p><button class="secondary btn" type="button" id="myResetBtnE">إرسال رابط تغيير كلمة المرور لبريدي</button></div>
 </section>
 
 <section id="pendingView" class="hidden"><div class="card"><div class="row"><h2>حالة الحساب</h2><button class="secondary" onclick="logout()">خروج</button></div><div id="pendingStatus" class="notice">طلبك قيد المراجعة.</div><button class="secondary btn" type="button" id="refreshStatusBtn">🔄 تحديث الحالة</button></div></section>
@@ -200,13 +214,19 @@ footer{text-align:center;padding:20px;color:#94a3b8;font-size:12px}
  <button class="secondary btn" type="button" id="smCancel">إغلاق</button>
 </div></div>
 
-<footer>بصمتي © <span id="year"></span></footer>
+<footer>بصمتي © <span id="year"></span><br><button class="success hidden" type="button" id="footSupportBtn">💬 الدعم عبر واتساب</button></footer>
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <script>
+/* ===== إعدادات يمكنك تعديلها ===== */
+// رقم واتساب الدعم بالصيغة الدولية بدون + (مثال: "201001234567"). اتركه فاضياً لإخفاء أزرار الدعم.
+const SUPPORT_WHATSAPP="201027948084";
+// الحسابات التي أُنشئت قبل هذا التاريخ لا يُطلب منها تأكيد البريد.
+const VERIFY_FROM=new Date("2026-12-10T00:00:00Z");
+
 const firebaseConfig = {
  apiKey:"AIzaSyABhxgntb9dMo7LsSR4VVRrfq9owWHTCIQ",
  authDomain:"basmati-attendance.firebaseapp.com",
@@ -219,7 +239,7 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database(), $=id=>document.getElementById(id), TS=firebase.database.ServerValue.TIMESTAMP;
 $("year").textContent=new Date().getFullYear();
-let currentUser=null,currentCompanyId=null,currentCompany=null,currentEditingBranchId=null,branchesCache={},employeesCache={},secondaryApp=null,lastReportText="",myEmp=null,myBranch=null,myBranchId="",schedUid="",MON=null;
+let currentUser=null,currentCompanyId=null,currentCompany=null,currentEditingBranchId=null,branchesCache={},employeesCache={},secondaryApp=null,lastReportText="",myEmp=null,myBranch=null,myBranchId="",schedUid="",MON=null,lastVerifyTs=0;
 
 /* ===== أدوات ===== */
 const DAYN={6:"السبت",0:"الأحد",1:"الاثنين",2:"الثلاثاء",3:"الأربعاء",4:"الخميس",5:"الجمعة"}, DAYORD=[6,0,1,2,3,4,5];
@@ -229,18 +249,36 @@ const dayStr=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
 const timeOf=ts=>{const d=new Date(ts);return p2(d.getHours())+":"+p2(d.getMinutes());};
 const timeOfS=ts=>{const d=new Date(ts);return p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds());};
 const minOf=t=>{const a=String(t||"00:00").split(":");return (+a[0]||0)*60+(+a[1]||0);};
+const validEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)&&!/\.\./.test(e);
 function dateAt(s,t){const a=s.split("-").map(Number),h=String(t||"00:00").split(":");return new Date(a[0],a[1]-1,a[2],+h[0]||0,+h[1]||0,0);}
 function dowOf(s){const a=s.split("-").map(Number);return new Date(a[0],a[1]-1,a[2]).getDay();}
 function fmtDur(s){s=Math.round(Number(s)||0);if(s<=0)return "0";const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+" س ":"")+((h||m)?m+" د ":"")+x+" ث";}
 function metersBetween(la1,lo1,la2,lo2){const R=6371000,t=x=>x*Math.PI/180,dLa=t(la2-la1),dLo=t(lo2-lo1),a=Math.sin(dLa/2)**2+Math.cos(t(la1))*Math.cos(t(la2))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(a));}
-function showView(id){["authView","ownerView","companyView","employeeView","pendingView"].forEach(v=>$(v).classList.toggle("hidden",v!==id));}
+function showView(id){["authView","verifyView","ownerView","companyView","employeeView","pendingView"].forEach(v=>$(v).classList.toggle("hidden",v!==id));}
 function setMsg(id,text,type){const el=$(id);el.textContent=text;el.className="notice";if(type==="error")el.classList.add("error");if(type==="success")el.classList.add("successNotice");el.classList.remove("hidden");}
 function showMessage(text,type){setMsg("authMessage",text,type);}
 function branchMessage(text,type){setMsg("branchMessage",text,type);}
-function friendlyError(e){const errors={"auth/invalid-credential":"بيانات الدخول غير صحيحة.","auth/wrong-password":"بيانات الدخول غير صحيحة.","auth/user-not-found":"بيانات الدخول غير صحيحة.","auth/email-already-in-use":"البريد مسجل بالفعل.","auth/weak-password":"كلمة المرور ضعيفة (6 أحرف على الأقل).","auth/invalid-email":"البريد الإلكتروني غير صحيح.","auth/too-many-requests":"محاولات كثيرة، حاول بعد قليل.","auth/network-request-failed":"تأكد من اتصال الإنترنت.","auth/user-disabled":"هذا الحساب موقوف.","PERMISSION_DENIED":"لا توجد صلاحية لتنفيذ العملية."};if(e&&e.message&&/permission_denied/i.test(e.message))return errors.PERMISSION_DENIED;return errors[e.code]||e.message||"حدث خطأ.";}
+function friendlyError(e){const errors={"auth/invalid-credential":"بيانات الدخول غير صحيحة.","auth/wrong-password":"بيانات الدخول غير صحيحة.","auth/user-not-found":"بيانات الدخول غير صحيحة.","auth/email-already-in-use":"البريد مسجل بالفعل.","auth/weak-password":"كلمة المرور ضعيفة (6 أحرف على الأقل).","auth/invalid-email":"البريد الإلكتروني غير صحيح.","auth/missing-email":"اكتب البريد الإلكتروني.","auth/too-many-requests":"محاولات كثيرة، حاول بعد قليل.","auth/network-request-failed":"تأكد من اتصال الإنترنت.","auth/user-disabled":"هذا الحساب موقوف.","PERMISSION_DENIED":"لا توجد صلاحية لتنفيذ العملية."};if(e&&e.message&&/permission_denied/i.test(e.message))return errors.PERMISSION_DENIED;return errors[e.code]||e.message||"حدث خطأ.";}
 function getPos(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error("المتصفح لا يدعم تحديد الموقع."));navigator.geolocation.getCurrentPosition(res,e=>rej(new Error(e.code===1?"لم تسمح للتطبيق بالوصول للموقع. فعّل الإذن ثم أعد المحاولة.":e.code===3?"انتهت مهلة تحديد الموقع. تأكد من تشغيل GPS وحاول مرة أخرى.":"تعذر تحديد موقعك. فعّل GPS وحاول مرة أخرى.")),{enableHighAccuracy:true,timeout:25000,maximumAge:0});});}
 async function copyText(t){try{await navigator.clipboard.writeText(t);alert("تم النسخ ✅");}catch(e){const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{document.execCommand("copy");alert("تم النسخ ✅");}catch(z){alert("تعذر النسخ");}document.body.removeChild(x);}}
 async function saveCsv(name,rows){const csv="\uFEFF"+rows.map(r=>r.map(c=>'"'+String(c==null?"":c).replace(/"/g,'""')+'"').join(",")).join("\r\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});try{const f=new File([blob],name,{type:"text/csv"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return;}}catch(e){if(e&&e.name==="AbortError")return;}const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);alert("تم تجهيز الملف. لو ما نزلش استخدم زر النسخ.");}
+
+/* ===== الدعم عبر واتساب + رسائل البريد ===== */
+["loginSupportBtn","verifySupportBtn","footSupportBtn"].forEach(i=>$(i).classList.toggle("hidden",!SUPPORT_WHATSAPP));
+function openSupport(extra){
+ if(!SUPPORT_WHATSAPP)return;
+ const t="السلام عليكم، أحتاج مساعدة في تطبيق بصمتي."+(extra?"\n"+extra:"");
+ const u="https://wa.me/"+SUPPORT_WHATSAPP+"?text="+encodeURIComponent(t);
+ if(!window.open(u,"_blank","noopener"))location.href=u;
+}
+$("loginSupportBtn").onclick=()=>openSupport("نسيت كلمة المرور أو مش قادر أدخل. بريدي: "+$("loginEmail").value.trim());
+$("verifySupportBtn").onclick=()=>openSupport("مشكلة في تأكيد البريد. بريدي: "+(auth.currentUser?auth.currentUser.email:""));
+$("footSupportBtn").onclick=()=>openSupport(currentUser?"بريدي: "+currentUser.email:"");
+const contUrl=()=>({url:location.origin+location.pathname});
+async function sendVerify(u){try{await u.sendEmailVerification(contUrl());}catch(e){await u.sendEmailVerification();}}
+async function sendReset(email){try{await auth.sendPasswordResetEmail(email,contUrl());}catch(e){if(e&&(e.code==="auth/unauthorized-continue-uri"||e.code==="auth/invalid-continue-uri"||e.code==="auth/missing-continue-uri"))await auth.sendPasswordResetEmail(email);else throw e;}}
+async function sendMyReset(){const em=currentUser&&currentUser.email;if(!em)return;try{await sendReset(em);alert("تم إرسال رابط تغيير كلمة المرور إلى:\n"+em+"\nشوف الـ Inbox ومجلد Spam.");}catch(e){alert("تعذر الإرسال: "+friendlyError(e));}}
+$("myResetBtnC").onclick=sendMyReset;$("myResetBtnE").onclick=sendMyReset;
 
 /* ===== جدول الدوام وحساب الحضور ===== */
 function effSched(e,b){
@@ -303,10 +341,42 @@ function readSched(p){
 $("loginTab").onclick=()=>{$("loginTab").classList.add("active");$("registerTab").classList.remove("active");$("loginForm").classList.remove("hidden");$("registerForm").classList.add("hidden");};
 $("registerTab").onclick=()=>{$("registerTab").classList.add("active");$("loginTab").classList.remove("active");$("registerForm").classList.remove("hidden");$("loginForm").classList.add("hidden");};
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{await auth.signInWithEmailAndPassword($("loginEmail").value.trim(),$("loginPassword").value);}catch(err){showMessage(friendlyError(err),"error");}finally{button.disabled=false;}});
-$("forgotPassword").onclick=async()=>{const email=$("loginEmail").value.trim();if(!email){showMessage("اكتب بريدك الإلكتروني أولاً.","error");return;}try{await auth.sendPasswordResetEmail(email);showMessage("تم إرسال رابط استعادة كلمة المرور إلى بريدك.","success");}catch(err){showMessage(friendlyError(err),"error");}};
-$("registerForm").addEventListener("submit",async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{const result=await auth.createUserWithEmailAndPassword($("registerEmail").value.trim(),$("registerPassword").value);await db.ref("pendingCompanyRequests/"+result.user.uid).set({companyName:$("companyName").value.trim(),contactName:$("contactName").value.trim(),email:$("registerEmail").value.trim(),phone:$("contactPhone").value.trim(),status:"pending",createdAt:TS});showMessage("تم إنشاء الحساب وإرسال طلب الشركة. انتظر موافقة مالك المنصة.","success");}catch(err){showMessage(friendlyError(err),"error");}finally{button.disabled=false;}});
+$("forgotPassword").onclick=async()=>{
+ const email=$("loginEmail").value.trim();
+ if(!validEmail(email)){showMessage("اكتب بريدك الإلكتروني الصحيح في الخانة أعلاه، ثم اضغط «نسيت كلمة المرور؟».","error");return;}
+ try{await sendReset(email);showMessage("لو البريد ده مسجل عندنا هيوصلك رابط تغيير كلمة المرور خلال دقائق. شوف الـ Inbox ومجلد Spam. ولو ما وصلش تواصل معنا واتساب.","success");}
+ catch(err){showMessage(friendlyError(err),"error");}
+};
+$("registerForm").addEventListener("submit",async e=>{
+ e.preventDefault();const button=e.submitter;button.disabled=true;
+ try{
+  const email=$("registerEmail").value.trim();
+  if(!validEmail(email))throw new Error("اكتب بريداً إلكترونياً صحيحاً.");
+  const result=await auth.createUserWithEmailAndPassword(email,$("registerPassword").value);
+  try{await sendVerify(result.user);}catch(x){}
+  await db.ref("pendingCompanyRequests/"+result.user.uid).set({companyName:$("companyName").value.trim(),contactName:$("contactName").value.trim(),email,phone:$("contactPhone").value.trim(),status:"pending",createdAt:TS});
+ }catch(err){showMessage(friendlyError(err),"error");}finally{button.disabled=false;}
+});
 async function logout(){await auth.signOut();showView("authView");}
 $("refreshStatusBtn").onclick=()=>{if(currentUser)renderUser(currentUser);};
+
+/* ===== تأكيد البريد ===== */
+function showVerifyView(u){
+ showView("verifyView");
+ $("verifyText").textContent="أرسلنا رابط تأكيد إلى:\n"+u.email+"\nافتح بريدك (وشوف مجلد Spam) واضغط الرابط، وبعدها ارجع هنا واضغط «أكدت البريد». لازم يكون البريد حقيقياً وتقدر تفتحه.";
+ $("verifyText").style.whiteSpace="pre-line";
+}
+$("verifyCheckBtn").onclick=async()=>{
+ const u=auth.currentUser;if(!u)return;
+ try{await u.reload();}catch(e){}
+ if(auth.currentUser&&auth.currentUser.emailVerified)renderUser(auth.currentUser);
+ else alert("البريد لسه ما اتأكدش. افتح الرابط اللي وصلك على بريدك (وشوف Spam) وبعدها اضغط تاني.");
+};
+$("verifyResendBtn").onclick=async()=>{
+ const u=auth.currentUser;if(!u)return;
+ if(Date.now()-lastVerifyTs<60000){alert("استنى دقيقة قبل إعادة الإرسال.");return;}
+ try{await sendVerify(u);lastVerifyTs=Date.now();alert("تم إرسال الرابط مرة تانية إلى:\n"+u.email);}catch(e){alert("تعذر الإرسال: "+friendlyError(e));}
+};
 
 /* ===== مالك المنصة ===== */
 async function renderOwner(){
@@ -405,7 +475,7 @@ $("employeesList").addEventListener("click",async ev=>{
  b.disabled=true;
  try{
   if(act==="toggle"){const on=e.active!==false;if(!confirm(on?"إيقاف هذا الموظف؟ لن يستطيع تسجيل الحضور.":"تفعيل هذا الموظف؟")){b.disabled=false;return;}const u={};u["employees/"+currentCompanyId+"/"+uid+"/active"]=!on;u["memberships/"+uid+"/active"]=!on;await db.ref().update(u);await loadEmployees();}
-  else if(act==="reset"){if(!e.email){alert("لا يوجد بريد لهذا الموظف.");b.disabled=false;return;}await auth.sendPasswordResetEmail(e.email);alert("تم إرسال رابط تغيير كلمة المرور إلى: "+e.email);b.disabled=false;}
+  else if(act==="reset"){if(!e.email){alert("لا يوجد بريد لهذا الموظف.");b.disabled=false;return;}await sendReset(e.email);alert("تم إرسال رابط تغيير كلمة المرور إلى:\n"+e.email+"\nقوله يشوف الـ Inbox ومجلد Spam.");b.disabled=false;}
  }catch(err){alert("تعذر التنفيذ: "+friendlyError(err));b.disabled=false;}
 });
 $("employeesList").addEventListener("change",async ev=>{
@@ -427,17 +497,17 @@ $("addEmployeeBtn").onclick=async()=>{
  try{
   const name=$("empName").value.trim(),email=$("empEmail").value.trim(),pass=$("empPassword").value,phone=$("empPhone").value.trim(),title=$("empTitle").value.trim(),branchId=$("empBranch").value;
   if(!Object.keys(branchesCache).length)throw new Error("أضف فرعاً واحداً على الأقل قبل إضافة الموظفين.");
-  if(!name)throw new Error("اكتب اسم الموظف.");if(!email)throw new Error("اكتب بريد الموظف.");if(pass.length<6)throw new Error("كلمة المرور 6 أحرف على الأقل.");if(!branchId)throw new Error("اختر فرع الموظف.");
+  if(!name)throw new Error("اكتب اسم الموظف.");if(!validEmail(email))throw new Error("اكتب بريداً إلكترونياً صحيحاً وحقيقياً للموظف.");if(pass.length<6)throw new Error("كلمة المرور 6 أحرف على الأقل.");if(!branchId)throw new Error("اختر فرع الموظف.");
   const schedule=readSched("as");
   const sa=secAuth();let uid;
-  try{const cred=await sa.createUserWithEmailAndPassword(email,pass);uid=cred.user.uid;}finally{try{await sa.signOut();}catch(x){}}
+  try{const cred=await sa.createUserWithEmailAndPassword(email,pass);uid=cred.user.uid;try{await sendVerify(cred.user);}catch(x){}}finally{try{await sa.signOut();}catch(x){}}
   const u={};
   u["memberships/"+uid]={companyId:currentCompanyId,role:"employee",active:true,createdAt:TS};
   u["employees/"+currentCompanyId+"/"+uid]={name,email,phone,jobTitle:title,branchId,schedule,role:"employee",active:true,createdAt:TS,createdBy:currentUser.uid};
   try{await db.ref().update(u);}catch(err){throw new Error("تم إنشاء حساب الموظف لكن تعذر حفظ بياناته: "+friendlyError(err)+" — أرسل لي الخطأ.");}
   ["empName","empEmail","empPassword","empPhone","empTitle"].forEach(i=>$(i).value="");
   $("addSched").innerHTML=schedHtml("as",null,null);
-  setMsg("empMessage","تمت إضافة الموظف. سلّمه البريد وكلمة المرور ليدخل بهم.","success");
+  setMsg("empMessage","تمت إضافة الموظف وأرسلنا رابط تأكيد لبريده. لازم يأكد بريده قبل أول دخول. سلّمه البريد وكلمة المرور.","success");
   await loadEmployees();
  }catch(err){setMsg("empMessage",friendlyError(err),"error");}finally{button.disabled=false;}
 };
@@ -521,6 +591,7 @@ async function renderEmployee(member){
  $("empWelcome").textContent="أهلاً "+me.name;
  $("empBranchInfo").textContent=myBranch?(company.name+" — "+myBranch.name+"\n"+schedText(me)):company.name;
  $("empBranchInfo").style.whiteSpace="pre-line";
+ $("myAccInfo").textContent="بريدك: "+(currentUser.email||"");
  if(!$("myMonth").value)$("myMonth").value=dayStr(new Date()).slice(0,7);
  showView("employeeView");
  await refreshEmployeeToday();await loadMyHistory();await loadMyMonth();
@@ -606,6 +677,7 @@ async function renderUser(user){
  try{
   const admin=await db.ref("platformAdmins/"+user.uid).once("value");
   if(admin.val()===true){await renderOwner();return;}
+  if(!user.emailVerified&&new Date(user.metadata.creationTime)>=VERIFY_FROM){showVerifyView(user);return;}
   const ms=await db.ref("memberships/"+user.uid).once("value"),member=ms.val();
   if(member&&member.active!==false){if(member.role==="employee"){await renderEmployee(member);return;}await renderCompany(member);return;}
   if(member&&member.active===false){showView("pendingView");$("pendingStatus").textContent="حسابك موقوف. تواصل مع مدير الشركة.";return;}
