@@ -91,6 +91,14 @@ footer button{margin-top:10px}
   <button class="secondary btn" type="button" id="verifyResendBtn">📧 إعادة إرسال رابط التأكيد</button>
   <button class="success btn hidden" type="button" id="verifySupportBtn">💬 مشكلة؟ تواصل معنا واتساب</button>
  </div>
+ <div class="card">
+  <h2>✏️ البريد غلط؟ غيّره</h2>
+  <p class="muted">اكتب البريد الصحيح وكلمة مرورك الحالية. هنبعت رابط تأكيد للبريد الجديد، وبعد ما تضغط عليه سجّل خروج وادخل بالبريد الجديد.</p>
+  <div class="field"><label>البريد الصحيح</label><input id="newEmail" type="email" dir="ltr"></div>
+  <div class="field"><label>كلمة المرور الحالية</label><input id="curPass" type="password"></div>
+  <button class="btn" type="button" id="changeEmailBtn">تغيير البريد وإرسال رابط التأكيد</button>
+  <div id="changeEmailMsg" class="notice hidden"></div>
+ </div>
 </section>
 
 <section id="ownerView" class="hidden">
@@ -223,7 +231,7 @@ footer button{margin-top:10px}
 <script>
 /* ===== إعدادات يمكنك تعديلها ===== */
 // رقم واتساب الدعم بالصيغة الدولية بدون + (مثال: "201001234567"). اتركه فاضياً لإخفاء أزرار الدعم.
-const SUPPORT_WHATSAPP="201027948084";
+const SUPPORT_WHATSAPP="";
 // الحسابات التي أُنشئت قبل هذا التاريخ لا يُطلب منها تأكيد البريد.
 const VERIFY_FROM=new Date("2026-12-10T00:00:00Z");
 
@@ -240,6 +248,13 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database(), $=id=>document.getElementById(id), TS=firebase.database.ServerValue.TIMESTAMP;
 $("year").textContent=new Date().getFullYear();
 let currentUser=null,currentCompanyId=null,currentCompany=null,currentEditingBranchId=null,branchesCache={},employeesCache={},secondaryApp=null,lastReportText="",myEmp=null,myBranch=null,myBranchId="",schedUid="",MON=null,lastVerifyTs=0;
+
+/* ===== قطع الاتصال عند الخمول (يوفّر الاتصالات المتزامنة المجانية) ===== */
+let idleT=null;
+function wake(){try{db.goOnline();}catch(e){}clearTimeout(idleT);idleT=setTimeout(()=>{try{db.goOffline();}catch(e){}},90000);}
+["click","touchstart","keydown","input"].forEach(ev=>document.addEventListener(ev,wake,true));
+document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(idleT);try{db.goOffline();}catch(e){}}else wake();});
+wake();
 
 /* ===== أدوات ===== */
 const DAYN={6:"السبت",0:"الأحد",1:"الاثنين",2:"الثلاثاء",3:"الأربعاء",4:"الخميس",5:"الجمعة"}, DAYORD=[6,0,1,2,3,4,5];
@@ -258,7 +273,7 @@ function showView(id){["authView","verifyView","ownerView","companyView","employ
 function setMsg(id,text,type){const el=$(id);el.textContent=text;el.className="notice";if(type==="error")el.classList.add("error");if(type==="success")el.classList.add("successNotice");el.classList.remove("hidden");}
 function showMessage(text,type){setMsg("authMessage",text,type);}
 function branchMessage(text,type){setMsg("branchMessage",text,type);}
-function friendlyError(e){const errors={"auth/invalid-credential":"بيانات الدخول غير صحيحة.","auth/wrong-password":"بيانات الدخول غير صحيحة.","auth/user-not-found":"بيانات الدخول غير صحيحة.","auth/email-already-in-use":"البريد مسجل بالفعل.","auth/weak-password":"كلمة المرور ضعيفة (6 أحرف على الأقل).","auth/invalid-email":"البريد الإلكتروني غير صحيح.","auth/missing-email":"اكتب البريد الإلكتروني.","auth/too-many-requests":"محاولات كثيرة، حاول بعد قليل.","auth/network-request-failed":"تأكد من اتصال الإنترنت.","auth/user-disabled":"هذا الحساب موقوف.","PERMISSION_DENIED":"لا توجد صلاحية لتنفيذ العملية."};if(e&&e.message&&/permission_denied/i.test(e.message))return errors.PERMISSION_DENIED;return errors[e.code]||e.message||"حدث خطأ.";}
+function friendlyError(e){const errors={"auth/invalid-credential":"بيانات الدخول غير صحيحة.","auth/wrong-password":"كلمة المرور غير صحيحة.","auth/user-not-found":"بيانات الدخول غير صحيحة.","auth/email-already-in-use":"البريد مسجل بالفعل.","auth/weak-password":"كلمة المرور ضعيفة (6 أحرف على الأقل).","auth/invalid-email":"البريد الإلكتروني غير صحيح.","auth/missing-email":"اكتب البريد الإلكتروني.","auth/too-many-requests":"محاولات كثيرة، حاول بعد قليل.","auth/network-request-failed":"تأكد من اتصال الإنترنت.","auth/user-disabled":"هذا الحساب موقوف.","auth/requires-recent-login":"سجّل خروج وادخل تاني ثم حاول.","auth/operation-not-allowed":"العملية غير مفعّلة في إعدادات Firebase.","PERMISSION_DENIED":"لا توجد صلاحية لتنفيذ العملية."};if(e&&e.message&&/permission_denied/i.test(e.message))return errors.PERMISSION_DENIED;return errors[e.code]||e.message||"حدث خطأ.";}
 function getPos(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error("المتصفح لا يدعم تحديد الموقع."));navigator.geolocation.getCurrentPosition(res,e=>rej(new Error(e.code===1?"لم تسمح للتطبيق بالوصول للموقع. فعّل الإذن ثم أعد المحاولة.":e.code===3?"انتهت مهلة تحديد الموقع. تأكد من تشغيل GPS وحاول مرة أخرى.":"تعذر تحديد موقعك. فعّل GPS وحاول مرة أخرى.")),{enableHighAccuracy:true,timeout:25000,maximumAge:0});});}
 async function copyText(t){try{await navigator.clipboard.writeText(t);alert("تم النسخ ✅");}catch(e){const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{document.execCommand("copy");alert("تم النسخ ✅");}catch(z){alert("تعذر النسخ");}document.body.removeChild(x);}}
 async function saveCsv(name,rows){const csv="\uFEFF"+rows.map(r=>r.map(c=>'"'+String(c==null?"":c).replace(/"/g,'""')+'"').join(",")).join("\r\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});try{const f=new File([blob],name,{type:"text/csv"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return;}}catch(e){if(e&&e.name==="AbortError")return;}const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);alert("تم تجهيز الملف. لو ما نزلش استخدم زر النسخ.");}
@@ -360,7 +375,7 @@ $("registerForm").addEventListener("submit",async e=>{
 async function logout(){await auth.signOut();showView("authView");}
 $("refreshStatusBtn").onclick=()=>{if(currentUser)renderUser(currentUser);};
 
-/* ===== تأكيد البريد ===== */
+/* ===== تأكيد البريد وتغييره ===== */
 function showVerifyView(u){
  showView("verifyView");
  $("verifyText").textContent="أرسلنا رابط تأكيد إلى:\n"+u.email+"\nافتح بريدك (وشوف مجلد Spam) واضغط الرابط، وبعدها ارجع هنا واضغط «أكدت البريد». لازم يكون البريد حقيقياً وتقدر تفتحه.";
@@ -377,6 +392,25 @@ $("verifyResendBtn").onclick=async()=>{
  if(Date.now()-lastVerifyTs<60000){alert("استنى دقيقة قبل إعادة الإرسال.");return;}
  try{await sendVerify(u);lastVerifyTs=Date.now();alert("تم إرسال الرابط مرة تانية إلى:\n"+u.email);}catch(e){alert("تعذر الإرسال: "+friendlyError(e));}
 };
+$("changeEmailBtn").onclick=async()=>{
+ const u=auth.currentUser;if(!u)return;
+ const ne=$("newEmail").value.trim(),pw=$("curPass").value;
+ if(!validEmail(ne)){setMsg("changeEmailMsg","اكتب بريداً صحيحاً.","error");return;}
+ if(ne.toLowerCase()===String(u.email).toLowerCase()){setMsg("changeEmailMsg","ده نفس البريد الحالي. اكتب البريد الصحيح.","error");return;}
+ if(!pw){setMsg("changeEmailMsg","اكتب كلمة المرور الحالية.","error");return;}
+ const b=$("changeEmailBtn");b.disabled=true;
+ try{
+  await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pw));
+  try{await u.verifyBeforeUpdateEmail(ne,contUrl());}catch(e){if(e&&/continue-uri/.test(e.code||""))await u.verifyBeforeUpdateEmail(ne);else throw e;}
+  setMsg("changeEmailMsg","أرسلنا رابط تأكيد إلى: "+ne+"\nافتحه واضغط التأكيد، وبعدها اضغط «خروج» وادخل بالبريد الجديد.","success");
+  $("changeEmailMsg").style.whiteSpace="pre-line";
+ }catch(err){setMsg("changeEmailMsg",friendlyError(err),"error");}finally{b.disabled=false;}
+};
+function syncEmail(user,member){
+ if(!user.email)return;
+ const r=db.ref("employees/"+member.companyId+"/"+user.uid+"/email");
+ r.once("value").then(s=>{if(s.exists()&&s.val()!==user.email)return r.set(user.email);}).catch(()=>{});
+}
 
 /* ===== مالك المنصة ===== */
 async function renderOwner(){
@@ -593,8 +627,9 @@ async function renderEmployee(member){
  $("empBranchInfo").style.whiteSpace="pre-line";
  $("myAccInfo").textContent="بريدك: "+(currentUser.email||"");
  if(!$("myMonth").value)$("myMonth").value=dayStr(new Date()).slice(0,7);
+ $("myMonList").textContent="اضغط «عرض الملخص» لعرض الشهر.";$("myMonStats").innerHTML="";
  showView("employeeView");
- await refreshEmployeeToday();await loadMyHistory();await loadMyMonth();
+ await refreshEmployeeToday();await loadMyHistory();
 }
 async function readShift(d){const s=await db.ref("attendance/"+currentCompanyId+"/"+d+"/"+currentUser.uid).once("value");return s.val()||{};}
 async function currentShift(){
@@ -633,7 +668,7 @@ async function doAttendance(type){
   const payload={ts:TS,lat,lng,accuracy:Math.round(acc),distance:Math.round(d),branchId:myBranchId,branchName:myBranch.name||"",schedStart:eff.start,schedEnd:eff.end,graceMinutes:eff.grace};
   await db.ref("attendance/"+currentCompanyId+"/"+date+"/"+currentUser.uid+"/"+type).set(payload);
   setMsg("empMsg",type==="checkIn"?"تم تسجيل حضورك ✅":"تم تسجيل انصرافك ✅","success");
-  await refreshEmployeeToday();await loadMyHistory();await loadMyMonth();
+  await refreshEmployeeToday();await loadMyHistory();
  }catch(err){setMsg("empMsg",err.message&&!/permission_denied/i.test(err.message)?err.message:"تعذر التسجيل: ربما سجلت من قبل أو الشركة موقوفة.","error");await refreshEmployeeToday();}
 }
 $("checkInBtn").onclick=()=>doAttendance("checkIn");
@@ -679,10 +714,11 @@ async function renderUser(user){
   if(admin.val()===true){await renderOwner();return;}
   if(!user.emailVerified&&new Date(user.metadata.creationTime)>=VERIFY_FROM){showVerifyView(user);return;}
   const ms=await db.ref("memberships/"+user.uid).once("value"),member=ms.val();
-  if(member&&member.active!==false){if(member.role==="employee"){await renderEmployee(member);return;}await renderCompany(member);return;}
+  if(member&&member.active!==false){syncEmail(user,member);if(member.role==="employee"){await renderEmployee(member);return;}await renderCompany(member);return;}
   if(member&&member.active===false){showView("pendingView");$("pendingStatus").textContent="حسابك موقوف. تواصل مع مدير الشركة.";return;}
   const rs=await db.ref("pendingCompanyRequests/"+user.uid).once("value"),request=rs.val();
   showView("pendingView");
+  if(request&&request.email&&request.email!==user.email)db.ref("pendingCompanyRequests/"+user.uid+"/email").set(user.email).catch(()=>{});
   if(request&&request.status==="rejected")$("pendingStatus").textContent="تم رفض طلب الشركة. يرجى التواصل مع مالك المنصة.";
   else if(request&&request.status==="approved")$("pendingStatus").textContent="تمت الموافقة على طلبك. اضغط «تحديث الحالة».";
   else $("pendingStatus").textContent="طلب شركتك قيد المراجعة. ستتمكن من الدخول بعد الموافقة.";
