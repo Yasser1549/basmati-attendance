@@ -46,6 +46,9 @@ td .tblBtn{padding:7px 12px;font-size:12px}
 .chk{display:flex;align-items:center;gap:8px;font-weight:normal;margin:4px 0;font-size:14px}
 .chk input{width:20px;height:20px;padding:0;flex:none}
 .daysGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 10px;margin-bottom:8px}
+.dtRow{display:grid;grid-template-columns:70px 1fr 1fr;gap:6px;align-items:center;margin:6px 0}
+.dtRow span{font-size:13px;font-weight:bold}
+.dtRow input{padding:9px}
 .modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
 .modalBox{background:white;border-radius:16px;padding:18px;width:100%;max-width:440px;max-height:92vh;overflow:auto}
 .linkLike{color:#2457d6;text-decoration:underline;cursor:pointer}
@@ -309,7 +312,7 @@ footer button{margin:6px 3px 0}
 const SUPPORT_WHATSAPP="201027948084";
 // الحسابات التي أُنشئت قبل هذا التاريخ لا يُطلب منها تأكيد البريد.
 const VERIFY_FROM=new Date("2026-12-10T00:00:00Z");
-const APP_VERSION="1.0.0";
+const APP_VERSION="1.1.0";
 
 const POLICY="سياسة الخصوصية وشروط الاستخدام — بصمتي\n\n1) البيانات التي نجمعها\nالاسم والبريد الإلكتروني ورقم الهاتف (اختياري) والمسمى الوظيفي وجدول الدوام، وأوقات الحضور والانصراف، وإحداثيات الموقع لحظة تسجيل الحضور أو الانصراف فقط.\n\n2) الغرض\nحساب الحضور والتأخير والإجازات وإعداد تقارير لجهة العمل.\n\n3) الموقع الجغرافي\nلا نتتبع حركتك. يُقرأ موقع جهازك فقط عند ضغطك على «تسجيل حضور» أو «تسجيل انصراف» للتأكد أنك داخل نطاق الفرع.\n\n4) من يطّلع على بياناتك\nمدير شركتك، ومشرف المنصة لأغراض الدعم الفني. لا نبيع بياناتك ولا نشاركها مع جهات إعلانية.\n\n5) التخزين والحماية\nتُخزَّن البيانات على خدمات Google Firebase، ويقتصر الوصول إليها على الحسابات المصرّح لها.\n\n6) حقوقك\nيمكنك طلب تصحيح بياناتك أو حذفها من مدير شركتك أو عبر الدعم.\n\n7) مسؤولية الشركة\nالشركة مسؤولة عن إبلاغ موظفيها باستخدام النظام، ومراجعة التقارير قبل اتخاذ أي قرار يخص الأجور أو الجزاءات.\n\n8) الاستخدام المقبول\nيُمنع تزييف الموقع أو التلاعب بالتسجيلات أو مشاركة الحساب. يحق لنا إيقاف أي حساب مخالف.\n\n9) إخلاء المسؤولية\nالخدمة مقدمة «كما هي»، وقد تتأثر بجودة الإنترنت أو GPS أو إعدادات الجهاز.\n\n10) التعديل\nقد نحدّث هذه السياسة، واستمرار الاستخدام يعني الموافقة على التحديث.";
 
@@ -440,16 +443,27 @@ async function loadAllLeaves(force){
 }
 
 /* ===== جدول الدوام وحساب الحضور ===== */
+/* schedule.times = {d6:{start,end}, d2:{start,end}} : وقت خاص بيوم معين من الأسبوع (d + رقم اليوم) */
 function effSched(e,b,date){
  let s=(e&&e.schedule)||{};
  if(date&&e&&e.schedHist){const hs=Object.keys(e.schedHist).map(k=>e.schedHist[k]).filter(h=>h&&h.to>=date).sort((x,y)=>String(x.to).localeCompare(String(y.to)));if(hs.length)s=hs[0];}
  const days=String(s.days!=null?s.days:"6,0,1,2,3,4").split(",").filter(x=>x!=="").map(Number);
- return {days,start:s.start||(b&&b.workStart)||"09:00",end:s.end||(b&&b.workEnd)||"17:00",grace:s.grace!=null?Number(s.grace):(b&&b.graceMinutes!=null?Number(b.graceMinutes):0),customHours:!!(s.start&&s.end)};
+ let start=s.start||(b&&b.workStart)||"09:00",end=s.end||(b&&b.workEnd)||"17:00",custom=!!(s.start&&s.end);
+ if(date&&s.times){const t=s.times["d"+dowOf(date)];if(t&&t.start&&t.end){start=t.start;end=t.end;custom=true;}}
+ return {days,start,end,grace:s.grace!=null?Number(s.grace):(b&&b.graceMinutes!=null?Number(b.graceMinutes):0),customHours:custom};
 }
 function isOver(start,end){return minOf(end)<=minOf(start);}
 function rangeTxt(f){return f.start+" - "+f.end+(isOver(f.start,f.end)?" 🌙 ليلي":"");}
 function shiftEnd(date,start,end){const d=dateAt(date,end);if(isOver(start,end))d.setDate(d.getDate()+1);return d;}
-function schedText(e){const f=effSched(e,branchesCache[e.branchId]);return "الدوام: "+DAYORD.filter(d=>f.days.includes(d)).map(d=>DAYN[d]).join("، ")+" | "+rangeTxt(f)+" | سماح "+f.grace+" د"+(f.customHours?"":" (دوام الفرع)")+(e.leaveQuota!=null?" | رصيد الإجازة "+e.leaveQuota+" يوم":"");}
+function schedText(e){
+ const f=effSched(e,branchesCache[e.branchId]),s=e.schedule||{};
+ const own=d=>{const t=s.times&&s.times["d"+d];return (t&&t.start&&t.end)?t:null;};
+ const active=DAYORD.filter(d=>f.days.includes(d)),per=active.filter(d=>own(d));
+ let dtxt;
+ if(per.length)dtxt=active.map(d=>DAYN[d]+(own(d)?" "+own(d).start+"-"+own(d).end:"")).join("، ")+(per.length<active.length?" | باقي الأيام "+rangeTxt(f):"");
+ else dtxt=active.map(d=>DAYN[d]).join("، ")+" | "+rangeTxt(f);
+ return "الدوام: "+dtxt+" | سماح "+f.grace+" د"+(f.customHours||per.length?"":" (دوام الفرع)")+(e.leaveQuota!=null?" | رصيد الإجازة "+e.leaveQuota+" يوم":"");
+}
 function recStats(date,rec,eff,perm){
  const ci=rec&&rec.checkIn,co=rec&&rec.checkOut,o={ci,co,inTs:ci?ci.ts:0,outTs:co?co.ts:0,lateSec:0,earlySec:0,workedSec:0,otSec:0};
  if(ci){
@@ -495,10 +509,13 @@ function profHtml(e){
 }
 function schedHtml(p,s,b,quota){
  const f=effSched({schedule:s},b),has=s||{};
+ const tm=d=>(has.times&&has.times["d"+d])||{};
  return '<p class="muted">دوام الفرع: '+(b?esc(b.workStart)+" - "+esc(b.workEnd)+" | سماح "+esc(b.graceMinutes)+" د":"غير محدد")+'. اترك الساعات والسماح فارغة لاستخدام دوام الفرع. لو النهاية أقل من البداية (مثال 20:00 إلى 06:00) يُعتبر دوام ليلي.</p>'+
  '<label>أيام العمل (اليوم اللي تبدأ فيه الوردية)</label><div class="daysGrid">'+DAYORD.map(d=>'<label class="chk"><input type="checkbox" id="'+p+'d'+d+'"'+(f.days.includes(d)?" checked":"")+'> '+DAYN[d]+'</label>').join("")+'</div>'+
- '<div class="field"><label>بداية الدوام</label><input id="'+p+'start" type="time" value="'+esc(has.start||"")+'"></div>'+
- '<div class="field"><label>نهاية الدوام</label><input id="'+p+'end" type="time" value="'+esc(has.end||"")+'"></div>'+
+ '<div class="field"><label>بداية الدوام (لكل الأيام)</label><input id="'+p+'start" type="time" value="'+esc(has.start||"")+'"></div>'+
+ '<div class="field"><label>نهاية الدوام (لكل الأيام)</label><input id="'+p+'end" type="time" value="'+esc(has.end||"")+'"></div>'+
+ '<div class="field"><label>🕐 وقت مختلف ليوم معين (اختياري)</label><p class="muted" style="margin:0 0 6px">لو وقت الموظف بيختلف من يوم للتاني، حدد بداية ونهاية كل يوم من أيام عمله هنا. أي يوم تسيبه فاضي بياخد الساعات العامة اللي فوق (أو دوام الفرع).</p>'+
+ DAYORD.map(d=>'<div class="dtRow"><span>'+DAYN[d]+'</span><input id="'+p+'ts'+d+'" type="time" value="'+esc(tm(d).start||"")+'" aria-label="بداية '+DAYN[d]+'"><input id="'+p+'te'+d+'" type="time" value="'+esc(tm(d).end||"")+'" aria-label="نهاية '+DAYN[d]+'"></div>').join("")+'</div>'+
  '<div class="field"><label>سماح التأخير بالدقائق</label><input id="'+p+'grace" type="number" min="0" max="180" value="'+(has.grace!=null?esc(has.grace):"")+'"></div>'+
  '<div class="field"><label>رصيد الإجازات السنوي بالأيام (اختياري)</label><input id="'+p+'quota" type="number" min="0" max="365" value="'+(quota!=null?esc(quota):"")+'"></div>';
 }
@@ -509,11 +526,20 @@ function readSched(p){
  if((s&&!en)||(!s&&en))throw new Error("حدد بداية ونهاية الدوام معاً أو اتركهما فارغين.");
  if(s&&minOf(en)===minOf(s))throw new Error("بداية ونهاية الدوام متطابقتان.");
  if(s){o.start=s;o.end=en;}
+ const times={};let any=false;
+ days.forEach(d=>{
+  const a=$(p+"ts"+d).value,z=$(p+"te"+d).value;
+  if(!a&&!z)return;
+  if(!a||!z)throw new Error("حدد بداية ونهاية يوم "+DAYN[d]+" معاً أو اتركهما فارغين.");
+  if(minOf(a)===minOf(z))throw new Error("بداية ونهاية يوم "+DAYN[d]+" متطابقتان.");
+  times["d"+d]={start:a,end:z};any=true;
+ });
+ if(any)o.times=times;
  if(g!==""){const n=Number(g);if(!Number.isFinite(n)||n<0||n>180)throw new Error("سماح التأخير من 0 إلى 180 دقيقة.");o.grace=n;}
  return o;
 }
 function readQuota(p){const v=$(p+"quota").value;if(v==="")return null;const n=Number(v);if(!Number.isFinite(n)||n<0||n>365)throw new Error("رصيد الإجازات من 0 إلى 365 يوم.");return n;}
-function normS(s){s=s||{};return {days:String(s.days||""),start:s.start||"",end:s.end||"",grace:s.grace==null?"":String(s.grace)};}
+function normS(s){s=s||{};return {days:String(s.days||""),start:s.start||"",end:s.end||"",grace:s.grace==null?"":String(s.grace),times:JSON.stringify(s.times||{})};}
 function schedArchive(e){
  const y=addDays(dayStr(NOW()),-1),hist=e.schedHist||{};
  if(e.createdAt&&dayStr(new Date(e.createdAt))>y)return null;
@@ -737,7 +763,10 @@ $("addEmployeeBtn").onclick=async()=>{
   $("addSched").innerHTML=schedHtml("as",null,null,null);
   setMsg("empMessage","تمت إضافة الموظف وأرسلنا رابط تأكيد لبريده. لازم يأكد بريده قبل أول دخول. سلّمه البريد وكلمة المرور.","success");
   await loadEmployees();
- }catch(err){setMsg("empMessage",friendlyError(err),"error");}finally{button.disabled=false;}
+ }catch(err){
+  if(err&&err.code==="auth/email-already-in-use")setMsg("empMessage","البريد ده مسجل بالفعل (غالباً الموظف مضاف قبل كده). مفيش داعي تضيفه تاني: لتغيير أيام وأوقات دوامه افتح «⚙️ بيانات الموظف والدوام والرصيد» من قائمة موظفي الشركة تحت، وحدد وقت كل يوم لوحده.","error");
+  else setMsg("empMessage",friendlyError(err),"error");
+ }finally{button.disabled=false;}
 };
 
 /* ===== الحضور (المدير) ===== */
@@ -945,10 +974,16 @@ async function renderEmployee(member){
 async function readShift(d){const s=await db.ref("attendance/"+currentCompanyId+"/"+d+"/"+currentUser.uid).once("value");return s.val()||{};}
 async function currentShift(){
  const now=NOW(),today=dayStr(now),eff=effSched(myEmp,myBranch,today),over=isOver(eff.start,eff.end);
+ const y=new Date(now.getTime());y.setDate(y.getDate()-1);const ys=dayStr(y),yEff=effSched(myEmp,myBranch,ys);
+ // وردية ليلية بدأت أمس (بوقت خاص بيوم أمس) ولسه مفتوحة
+ if(isOver(yEff.start,yEff.end)&&!over){
+  const yr0=await readShift(ys);
+  if(yr0.checkIn&&!yr0.checkOut&&now.getTime()-yr0.checkIn.ts<20*3600*1000)return{date:ys,rec:yr0,eff:yEff,over:true};
+ }
  if(!over)return{date:today,rec:await readShift(today),eff,over};
- const y=new Date(now.getTime());y.setDate(y.getDate()-1);const ys=dayStr(y),yr=await readShift(ys);
- if(yr.checkIn&&!yr.checkOut&&now.getTime()-yr.checkIn.ts<20*3600*1000)return{date:ys,rec:yr,eff,over};
- if(now.getHours()*60+now.getMinutes()<minOf(eff.end))return{date:ys,rec:yr,eff,over};
+ const yr=await readShift(ys);
+ if(yr.checkIn&&!yr.checkOut&&now.getTime()-yr.checkIn.ts<20*3600*1000)return{date:ys,rec:yr,eff:yEff,over};
+ if(now.getHours()*60+now.getMinutes()<minOf(eff.end))return{date:ys,rec:yr,eff:yEff,over};
  return{date:today,rec:await readShift(today),eff,over};
 }
 async function refreshEmployeeToday(){
