@@ -84,7 +84,7 @@ footer button{margin:6px 3px 0}
    </form>
    <div id="authMessage" class="notice hidden"></div>
   </div>
-  <div class="card"><h2>مميزات المنصة</h2><p class="muted">✔ إدارة عدة شركات من منصة واحدة.<br>✔ حساب مستقل لكل شركة.<br>✔ إدارة الفروع والموظفين وجدول دوام لكل موظف (نهاري وليلي).<br>✔ تحديد موقع كل فرع ونطاق الحضور.<br>✔ تسجيل الحضور والانصراف بالموقع وتقارير يومية وشهرية.<br>✔ العطلات الرسمية وإجازات وأذونات الموظفين وأرصدتها.<br>✔ تصحيح الحضور يدوياً من المدير.</p><div class="notice">الاشتراك مجاني في المرحلة الحالية. طلب إضافة الشركة يحتاج موافقة مالك المنصة.</div></div>
+  <div class="card"><h2>مميزات المنصة</h2><p class="muted">✔ إدارة عدة شركات من منصة واحدة.<br>✔ حساب مستقل لكل شركة.<br>✔ إدارة الفروع والموظفين وجدول دوام لكل موظف (نهاري وليلي).<br>✔ تحديد موقع كل فرع ونطاق الحضور.<br>✔ تسجيل الحضور والانصراف بالموقع وتقارير يومية وشهرية.<br>✔ العطلات الرسمية وإجازات وأذونات الموظفين وأرصدتها.<br>✔ تصحيح الحضور يدوياً من المدير.</p><div class="notice">ابدأ بتجربة مجانية 14 يوم بكل المميزات، وبعدها اشتراك شهري يبدأ من 99 جنيه حسب عدد الموظفين. طلب إضافة الشركة يحتاج موافقة مالك المنصة.</div></div>
  </div>
 </section>
 
@@ -116,6 +116,7 @@ footer button{margin:6px 3px 0}
 <section id="companyView" class="hidden">
  <div class="row"><div><h2 id="companyWelcome">لوحة الشركة</h2><p class="muted">إدارة شركتك وفروعها وموظفيها.</p></div><button class="secondary" onclick="logout()">خروج</button></div>
  <div class="card"><h2>حالة الشركة</h2><div id="companyStatus" class="notice"></div><button class="secondary btn" type="button" id="myResetBtnC">🔑 إرسال رابط تغيير كلمة مروري لبريدي</button></div>
+ <div class="card"><h2>💎 اشتراك الشركة</h2><div id="planBox" class="notice pl"></div><button class="btn" type="button" id="upgradeBtn">⬆️ تجديد / ترقية الباقة عبر واتساب</button><p id="plansInfo" class="muted pl"></p></div>
  <div id="onbCard" class="card hidden"><h2>🚀 ابدأ من هنا</h2><div id="onbList"></div></div>
  <div class="tabs" id="companyTabs">
   <button data-t="Br" class="active">🏢 الفروع</button>
@@ -282,6 +283,18 @@ footer button{margin:6px 3px 0}
  <button class="secondary btn" type="button" id="fxCancel">إغلاق</button>
 </div></div>
 
+<div id="planModal" class="modal hidden"><div class="modalBox">
+ <h2 id="pmTitle">الاشتراك</h2>
+ <p class="muted pl" id="pmInfo"></p>
+ <div class="field"><label>الباقة</label><select id="pmType"></select></div>
+ <div class="field"><label>عدد الشهور (12 شهر = دفع 10 شهور فقط)</label><input id="pmMonths" type="number" min="1" max="36" value="1"></div>
+ <div id="pmTotal" class="notice"></div>
+ <div id="pmMsg" class="notice hidden"></div>
+ <button class="btn" type="button" id="pmSave">تفعيل / تجديد</button>
+ <button class="danger btn" type="button" id="pmFree">⛔ إنهاء الاشتراك فوراً (قفل)</button>
+ <button class="secondary btn" type="button" id="pmCancel">إغلاق</button>
+</div></div>
+
 <div id="noteModal" class="modal hidden"><div class="modalBox">
  <h2 id="noteTitle">ملاحظة</h2>
  <textarea id="noteText" maxlength="180"></textarea>
@@ -312,7 +325,23 @@ footer button{margin:6px 3px 0}
 const SUPPORT_WHATSAPP="201027948084";
 // الحسابات التي أُنشئت قبل هذا التاريخ لا يُطلب منها تأكيد البريد.
 const VERIFY_FROM=new Date("2026-12-10T00:00:00Z");
-const APP_VERSION="1.1.0";
+const APP_VERSION="1.3.0";
+
+/* ===== الباقات (عدّل الأسعار والحدود من هنا) ===== */
+const PLANS={
+ trial:{name:"تجربة مجانية",max:20,price:0},
+ t5:{name:"حتى 5 موظفين",max:5,price:99},
+ t10:{name:"حتى 10 موظفين",max:10,price:169},
+ t20:{name:"حتى 20 موظف",max:20,price:279},
+ t35:{name:"حتى 35 موظف",max:35,price:429},
+ t50:{name:"حتى 50 موظف",max:50,price:579},
+ t100:{name:"حتى 100 موظف",max:100,price:999}
+};
+const ORDER=["t5","t10","t20","t35","t50","t100"];
+const OLD_PLAN={free:"t5",basic:"t20",pro:"t100"};
+const TRIAL_DAYS=14;
+const GRACE_DAYS=3;
+const PAY_INFO="حوّل قيمة الاشتراك ثم أرسل صورة التحويل على واتساب الدعم وهنفعّل باقتك.";
 
 const POLICY="سياسة الخصوصية وشروط الاستخدام — بصمتي\n\n1) البيانات التي نجمعها\nالاسم والبريد الإلكتروني ورقم الهاتف (اختياري) والمسمى الوظيفي وجدول الدوام، وأوقات الحضور والانصراف، وإحداثيات الموقع لحظة تسجيل الحضور أو الانصراف فقط.\n\n2) الغرض\nحساب الحضور والتأخير والإجازات وإعداد تقارير لجهة العمل.\n\n3) الموقع الجغرافي\nلا نتتبع حركتك. يُقرأ موقع جهازك فقط عند ضغطك على «تسجيل حضور» أو «تسجيل انصراف» للتأكد أنك داخل نطاق الفرع.\n\n4) من يطّلع على بياناتك\nمدير شركتك، ومشرف المنصة لأغراض الدعم الفني. لا نبيع بياناتك ولا نشاركها مع جهات إعلانية.\n\n5) التخزين والحماية\nتُخزَّن البيانات على خدمات Google Firebase، ويقتصر الوصول إليها على الحسابات المصرّح لها.\n\n6) حقوقك\nيمكنك طلب تصحيح بياناتك أو حذفها من مدير شركتك أو عبر الدعم.\n\n7) مسؤولية الشركة\nالشركة مسؤولة عن إبلاغ موظفيها باستخدام النظام، ومراجعة التقارير قبل اتخاذ أي قرار يخص الأجور أو الجزاءات.\n\n8) الاستخدام المقبول\nيُمنع تزييف الموقع أو التلاعب بالتسجيلات أو مشاركة الحساب. يحق لنا إيقاف أي حساب مخالف.\n\n9) إخلاء المسؤولية\nالخدمة مقدمة «كما هي»، وقد تتأثر بجودة الإنترنت أو GPS أو إعدادات الجهاز.\n\n10) التعديل\nقد نحدّث هذه السياسة، واستمرار الاستخدام يعني الموافقة على التحديث.";
 
@@ -328,7 +357,7 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.database(), $=id=>document.getElementById(id), TS=firebase.database.ServerValue.TIMESTAMP;
 let currentUser=null,currentCompanyId=null,currentCompany=null,currentEditingBranchId=null,branchesCache={},employeesCache={},secondaryApp=null,lastReportText="",myEmp=null,myBranch=null,myBranchId="",schedUid="",MON=null,lastVerifyTs=0;
-let holidaysCache=[],leavesByUid={},leavesLoadedAt=0,myLeaves=[],noteCb=null,dlgCb=null,fixUid="",fixDate="",lastDayRec={},lastDayDate="";
+let holidaysCache=[],leavesByUid={},leavesLoadedAt=0,myLeaves=[],noteCb=null,dlgCb=null,fixUid="",fixDate="",lastDayRec={},lastDayDate="",planCid="",planCo=null;
 
 /* ===== ساعة السيرفر (تمنع التلاعب بتاريخ الجهاز) ===== */
 let srvOffset=0;
@@ -381,6 +410,74 @@ function friendlyError(e){const errors={"auth/invalid-credential":"بيانات 
 function getPos(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error("المتصفح لا يدعم تحديد الموقع."));navigator.geolocation.getCurrentPosition(res,e=>rej(new Error(e.code===1?"لم تسمح للتطبيق بالوصول للموقع. فعّل الإذن ثم أعد المحاولة.":e.code===3?"انتهت مهلة تحديد الموقع. تأكد من تشغيل GPS وحاول مرة أخرى.":"تعذر تحديد موقعك. فعّل GPS وحاول مرة أخرى.")),{enableHighAccuracy:true,timeout:25000,maximumAge:0});});}
 async function copyText(t){try{await navigator.clipboard.writeText(t);say("تم النسخ ✅");}catch(e){const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{document.execCommand("copy");say("تم النسخ ✅");}catch(z){say("تعذر النسخ");}document.body.removeChild(x);}}
 async function saveCsv(name,rows){const csv="\uFEFF"+rows.map(r=>r.map(c=>'"'+String(c==null?"":c).replace(/"/g,'""')+'"').join(",")).join("\r\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});try{const f=new File([blob],name,{type:"text/csv"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return;}}catch(e){if(e&&e.name==="AbortError")return;}const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);say("تم تجهيز الملف. لو ما نزلش استخدم زر النسخ.");}
+
+/* ===== الباقات والاشتراك ===== */
+function tierFor(n){for(const k of ORDER){if(PLANS[k].max>=Math.max(n,1))return k;}return null;}
+function planOf(c){
+ const p=c&&c.plan,now=NOW().getTime();
+ if(!p)return {type:"legacy",name:"بدون باقة (نسخة تجريبية)",max:100,exp:0,expired:false,locked:false,trial:false,legacy:true};
+ const k=PLANS[p.type]?p.type:(OLD_PLAN[p.type]||"t5"),exp=Number(p.expiresAt)||0,base=PLANS[k];
+ const expired=exp<now,locked=now>exp+GRACE_DAYS*864e5;
+ return {type:k,name:base.name,max:locked?0:base.max,exp,expired,locked,trial:k==="trial"||!!p.trial,legacy:false};
+}
+function planLine(pl){
+ if(pl.legacy)return pl.name;
+ return pl.name+(pl.trial&&pl.type!=="trial"?" (تجربة)":"")+(pl.exp>1?" — حتى "+dayStr(new Date(pl.exp)):"")+(pl.locked?" — ⛔ مقفول":pl.expired?" — منتهي (فترة سماح)":"");
+}
+function activeEmpCount(){return Object.keys(employeesCache).filter(u=>employeesCache[u].role==="employee"&&employeesCache[u].active!==false).length;}
+function limitMsg(){
+ const pl=planOf(currentCompany);
+ if(pl.locked)return "اشتراكك منتهي. جدّد الباقة من «اشتراك الشركة» أعلى الصفحة.";
+ if(activeEmpCount()>=pl.max)return "وصلت للحد الأقصى للموظفين في باقتك ("+pl.max+"). رقّي الباقة من «اشتراك الشركة» أعلى الصفحة.";
+ return "";
+}
+function renderPlan(){
+ if(!currentCompany||!$("planBox"))return;
+ const pl=planOf(currentCompany),cnt=activeEmpCount(),tmax=pl.legacy?0:PLANS[pl.type].max;let warn=false;
+ let t="الباقة: "+planLine(pl)+"\nالموظفين النشطين: "+cnt+(pl.legacy?"":" من "+tmax);
+ if(!pl.legacy&&pl.exp>1){const days=Math.ceil((pl.exp-NOW().getTime())/864e5);if(days>0){t+="\nباقي على انتهاء الاشتراك: "+days+" يوم";if(days<=5)warn=true;}}
+ if(pl.locked){t+="\n⛔ الاشتراك منتهي. تم إيقاف تسجيل الحضور للموظفين لحد ما تجدد.";warn=true;}
+ else if(pl.expired){t+="\n⚠️ الاشتراك انتهى. باقي فترة سماح "+GRACE_DAYS+" أيام وبعدها يتوقف تسجيل الحضور. جدّد دلوقتي.";warn=true;}
+ const need=tierFor(cnt);
+ if(!pl.legacy&&!pl.locked&&need&&PLANS[need].max>tmax){t+="\n⚠️ عدد موظفينك أكبر من باقتك. الباقة المناسبة: "+PLANS[need].name+" ("+PLANS[need].price+" ج/شهر).";warn=true;}
+ else if(!pl.legacy&&!pl.locked&&cnt>=tmax){t+="\n⚠️ وصلت للحد الأقصى للموظفين. لإضافة موظف جديد رقّي الباقة.";warn=true;}
+ $("planBox").textContent=t;$("planBox").className="notice pl"+(warn?" error":"");
+ $("plansInfo").textContent="الباقات الشهرية:\n"+ORDER.map(k=>"• "+PLANS[k].name+" — "+PLANS[k].price+" ج/شهر").join("\n")+"\n\nاشتراك السنة = دفع 10 شهور فقط."+(PAY_INFO?"\n\n"+PAY_INFO:"");
+}
+$("upgradeBtn").onclick=()=>{
+ const pl=planOf(currentCompany),cnt=activeEmpCount();
+ const want=(!pl.legacy&&ORDER.includes(pl.type)&&cnt<=PLANS[pl.type].max)?pl.type:(tierFor(cnt)||"t100");
+ openSupport("أريد تجديد / ترقية اشتراك بصمتي.\nالشركة: "+(currentCompany?currentCompany.name:"")+"\nعدد الموظفين: "+cnt+"\nالباقة الحالية: "+planLine(pl)+"\nالباقة المطلوبة: "+PLANS[want].name+" ("+PLANS[want].price+" ج/شهر)\nبريدي: "+(currentUser?currentUser.email:"")+"\n(هرسل صورة التحويل هنا)");
+};
+$("pmType").innerHTML=ORDER.map(k=>'<option value="'+k+'">'+PLANS[k].name+' — '+PLANS[k].price+' ج/شهر</option>').join("");
+function pmCalc(){
+ const k=$("pmType").value,m=Number($("pmMonths").value)||0,pay=m>=12?m-Math.floor(m/12)*2:m;
+ $("pmTotal").textContent="المبلغ المطلوب تحصيله: "+(PLANS[k]?PLANS[k].price*pay:0)+" جنيه"+(m>=12?" (بعد خصم شهرين لكل سنة)":"");
+}
+$("pmType").onchange=pmCalc;$("pmMonths").oninput=pmCalc;
+function openPlanModal(id,c){
+ planCid=id;planCo=c;$("pmTitle").textContent="💎 "+(c.name||"شركة");$("pmInfo").textContent="الباقة الحالية: "+planLine(planOf(c));
+ if(c.plan&&ORDER.includes(c.plan.type))$("pmType").value=c.plan.type;
+ pmCalc();$("pmMsg").classList.add("hidden");$("planModal").classList.remove("hidden");
+}
+$("pmCancel").onclick=()=>$("planModal").classList.add("hidden");
+$("pmSave").onclick=async()=>{
+ const b=$("pmSave");b.disabled=true;
+ try{
+  const type=$("pmType").value,m=Number($("pmMonths").value);
+  if(!ORDER.includes(type))throw new Error("اختر باقة.");
+  if(!Number.isFinite(m)||m<1||m>36)throw new Error("عدد الشهور من 1 إلى 36.");
+  const cur=planCo.plan||{},now=NOW().getTime(),start=(cur.type===type&&Number(cur.expiresAt)>now&&!cur.trial)?Number(cur.expiresAt):now,d=new Date(start);
+  d.setMonth(d.getMonth()+m);
+  await db.ref("companies/"+planCid+"/plan").set({type,expiresAt:d.getTime(),trial:false,updatedAt:TS,updatedBy:currentUser.uid});
+  $("planModal").classList.add("hidden");await renderOwner();
+ }catch(err){setMsg("pmMsg",friendlyError(err),"error");}finally{b.disabled=false;}
+};
+$("pmFree").onclick=async()=>{
+ if(!(await ask("إنهاء اشتراك هذه الشركة فوراً؟ هيتوقف تسجيل الحضور لموظفيها.","إنهاء")))return;
+ try{const cur=planCo.plan||{};await db.ref("companies/"+planCid+"/plan").set({type:PLANS[cur.type]?cur.type:"t5",expiresAt:1,trial:false,updatedAt:TS,updatedBy:currentUser.uid});$("planModal").classList.add("hidden");await renderOwner();}
+ catch(err){setMsg("pmMsg",friendlyError(err),"error");}
+};
 
 /* ===== الدعم عبر واتساب + رسائل البريد ===== */
 ["loginSupportBtn","verifySupportBtn","footSupportBtn"].forEach(i=>$(i).classList.toggle("hidden",!SUPPORT_WHATSAPP));
@@ -618,10 +715,10 @@ async function renderOwner(){
   if(!pending.length)$("requestsList").textContent="لا توجد طلبات معلقة.";
   pending.forEach(([uid,r])=>{const box=document.createElement("div");box.className="item";const title=document.createElement("h3");title.textContent=r.companyName||"شركة جديدة";const details=document.createElement("p");details.className="muted";details.textContent=(r.contactName||"")+" — "+(r.email||"")+(r.phone?" — "+r.phone:"");const actions=document.createElement("div");actions.className="actions";const approve=document.createElement("button");approve.className="btn";approve.textContent="موافقة";approve.onclick=()=>approveRequest(uid,r,approve);const reject=document.createElement("button");reject.className="danger";reject.textContent="رفض";reject.onclick=()=>rejectRequest(uid,reject);actions.append(approve,reject);box.append(title,details,actions);$("requestsList").append(box);});
   $("companiesList").innerHTML="";if(!Object.keys(companies).length)$("companiesList").textContent="لا توجد شركات مسجلة.";
-  Object.entries(companies).forEach(([id,c])=>{const box=document.createElement("div");box.className="item";const title=document.createElement("h3");title.textContent=c.name||"شركة";const details=document.createElement("p");details.className="muted";details.textContent="معرف الشركة: "+id+" — الحالة: "+(c.active?"نشطة":"موقوفة");const actions=document.createElement("div");actions.className="actions";const tg=document.createElement("button");tg.className=c.active?"danger":"success";tg.textContent=c.active?"إيقاف الشركة":"تفعيل الشركة";tg.onclick=async()=>{if(!(await ask(c.active?"إيقاف هذه الشركة؟ لن يستطيع موظفوها تسجيل الحضور.":"تفعيل هذه الشركة؟")))return;tg.disabled=true;try{await db.ref("companies/"+id+"/active").set(!c.active);await renderOwner();}catch(err){say("تعذر التنفيذ: "+friendlyError(err));tg.disabled=false;}};actions.append(tg);box.append(title,details,actions);$("companiesList").append(box);});
+  Object.entries(companies).forEach(([id,c])=>{const box=document.createElement("div");box.className="item";const title=document.createElement("h3");title.textContent=c.name||"شركة";const details=document.createElement("p");details.className="muted pl";details.textContent="معرف الشركة: "+id+" — الحالة: "+(c.active?"نشطة":"موقوفة")+"\nالباقة: "+planLine(planOf(c));const actions=document.createElement("div");actions.className="actions";const pb=document.createElement("button");pb.className="secondary";pb.textContent="💎 الاشتراك";pb.onclick=()=>openPlanModal(id,c);const tg=document.createElement("button");tg.className=c.active?"danger":"success";tg.textContent=c.active?"إيقاف الشركة":"تفعيل الشركة";tg.onclick=async()=>{if(!(await ask(c.active?"إيقاف هذه الشركة؟ لن يستطيع موظفوها تسجيل الحضور.":"تفعيل هذه الشركة؟")))return;tg.disabled=true;try{await db.ref("companies/"+id+"/active").set(!c.active);await renderOwner();}catch(err){say("تعذر التنفيذ: "+friendlyError(err));tg.disabled=false;}};actions.append(pb,tg);box.append(title,details,actions);$("companiesList").append(box);});
  }catch(err){$("requestsList").textContent="تعذر تحميل الطلبات. راجع قواعد Firebase.";$("companiesList").textContent="تعذر تحميل الشركات. راجع قواعد Firebase.";}
 }
-async function approveRequest(uid,r,button){if(!(await ask("هل توافق على إضافة هذه الشركة؟")))return;button.disabled=true;try{const companyId=db.ref("companies").push().key,updates={};updates["companies/"+companyId]={name:r.companyName,active:true,createdAt:TS,createdBy:currentUser.uid,managerUid:uid,settings:{workStart:"09:00",workEnd:"17:00",graceMinutes:15,locationSet:false,radiusMeters:100,branches:{}}};updates["memberships/"+uid]={companyId,role:"companyAdmin",active:true,createdAt:TS};updates["employees/"+companyId+"/"+uid]={name:r.contactName,email:r.email,role:"companyAdmin",active:true};updates["pendingCompanyRequests/"+uid+"/status"]="approved";updates["pendingCompanyRequests/"+uid+"/companyId"]=companyId;await db.ref().update(updates);await say("تمت الموافقة على الشركة بنجاح.");await renderOwner();}catch(err){say("تعذرت الموافقة: "+friendlyError(err));button.disabled=false;}}
+async function approveRequest(uid,r,button){if(!(await ask("هل توافق على إضافة هذه الشركة؟ هتاخد تجربة مجانية "+TRIAL_DAYS+" يوم بكل المميزات.")))return;button.disabled=true;try{const companyId=db.ref("companies").push().key,updates={};updates["companies/"+companyId]={name:r.companyName,active:true,createdAt:TS,createdBy:currentUser.uid,managerUid:uid,plan:{type:"trial",expiresAt:NOW().getTime()+TRIAL_DAYS*864e5,trial:true},settings:{workStart:"09:00",workEnd:"17:00",graceMinutes:15,locationSet:false,radiusMeters:100,branches:{}}};updates["memberships/"+uid]={companyId,role:"companyAdmin",active:true,createdAt:TS};updates["employees/"+companyId+"/"+uid]={name:r.contactName,email:r.email,role:"companyAdmin",active:true};updates["pendingCompanyRequests/"+uid+"/status"]="approved";updates["pendingCompanyRequests/"+uid+"/companyId"]=companyId;await db.ref().update(updates);await say("تمت الموافقة على الشركة بنجاح.");await renderOwner();}catch(err){say("تعذرت الموافقة: "+friendlyError(err));button.disabled=false;}}
 async function rejectRequest(uid,button){if(!(await ask("هل تريد رفض طلب الشركة؟")))return;button.disabled=true;try{await db.ref("pendingCompanyRequests/"+uid+"/status").set("rejected");await renderOwner();}catch(err){say("تعذر رفض الطلب: "+friendlyError(err));button.disabled=false;}}
 
 /* ===== لوحة الشركة ===== */
@@ -636,7 +733,7 @@ async function renderCompany(member){
  if(!$("attDate").value)$("attDate").value=dayStr(NOW());
  if(!$("monMonth").value)$("monMonth").value=dayStr(NOW()).slice(0,7);
  $("addSched").innerHTML=schedHtml("as",null,null,null);
- showView("companyView");companyTab("Br");
+ showView("companyView");companyTab("Br");renderPlan();
  await loadBranches();await loadEmployees();
  loadAllLeaves(true).then(updateLvBadge).catch(()=>{});
 }
@@ -652,6 +749,7 @@ function updateOnb(){
  const steps=[[br>0,"أضف فرعاً واحداً على الأقل (تبويب الفروع) وحدد موقعه وإنت واقف فيه"],[emps>0,"أضف موظفاً وحدد جدول دوامه (تبويب الموظفين)"],[holidaysCache.length>0,"أضف العطلات الرسمية (اختياري — تبويب الإجازات)"]];
  $("onbCard").classList.toggle("hidden",br>0&&emps>0);
  $("onbList").innerHTML=steps.map(s=>'<div class="chk">'+(s[0]?"✅":"⬜")+' '+esc(s[1])+'</div>').join("");
+ renderPlan();
 }
 
 /* ===== الفروع ===== */
@@ -715,7 +813,7 @@ $("employeesList").addEventListener("click",async ev=>{
  if(act==="sched"){schedUid=uid;$("smTitle").textContent="⚙️ "+e.name;$("smBody").innerHTML=profHtml(e)+schedHtml("ms",e.schedule,branchesCache[e.branchId],e.leaveQuota);$("smMsg").classList.add("hidden");$("schedModal").classList.remove("hidden");return;}
  b.disabled=true;
  try{
-  if(act==="toggle"){const on=e.active!==false;if(!(await ask(on?"إيقاف هذا الموظف؟ لن يستطيع تسجيل الحضور.":"تفعيل هذا الموظف؟"))){b.disabled=false;return;}const u={};u["employees/"+currentCompanyId+"/"+uid+"/active"]=!on;u["memberships/"+uid+"/active"]=!on;await db.ref().update(u);await loadEmployees();}
+  if(act==="toggle"){const on=e.active!==false;if(!on){const lm=limitMsg();if(lm){await say(lm);b.disabled=false;return;}}if(!(await ask(on?"إيقاف هذا الموظف؟ لن يستطيع تسجيل الحضور.":"تفعيل هذا الموظف؟"))){b.disabled=false;return;}const u={};u["employees/"+currentCompanyId+"/"+uid+"/active"]=!on;u["memberships/"+uid+"/active"]=!on;await db.ref().update(u);await loadEmployees();}
   else if(act==="reset"){if(!e.email){say("لا يوجد بريد لهذا الموظف.");b.disabled=false;return;}await sendReset(e.email);say("تم إرسال رابط تغيير كلمة المرور إلى:\n"+e.email+"\nقوله يشوف الـ Inbox ومجلد Spam.");b.disabled=false;}
  }catch(err){say("تعذر التنفيذ: "+friendlyError(err));b.disabled=false;}
 });
@@ -749,6 +847,7 @@ $("addEmployeeBtn").onclick=async()=>{
  try{
   const name=$("empName").value.trim(),email=$("empEmail").value.trim(),pass=$("empPassword").value,phone=$("empPhone").value.trim(),title=$("empTitle").value.trim(),branchId=$("empBranch").value;
   if(!Object.keys(branchesCache).length)throw new Error("أضف فرعاً واحداً على الأقل قبل إضافة الموظفين.");
+  const lm=limitMsg();if(lm)throw new Error(lm);
   if(!name)throw new Error("اكتب اسم الموظف.");if(!validEmail(email))throw new Error("اكتب بريداً إلكترونياً صحيحاً وحقيقياً للموظف.");if(pass.length<6)throw new Error("كلمة المرور 6 أحرف على الأقل.");if(!branchId)throw new Error("اختر فرع الموظف.");
   const schedule=readSched("as"),quota=readQuota("as");
   const sa=secAuth();let uid;
@@ -876,8 +975,9 @@ function showMonthDetail(uid){
  $("monDetail").scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("monCopyBtn").onclick=()=>{if(!MON)return;copyText("📊 التقرير الشهري — "+(currentCompany?currentCompany.name:"")+"\n📅 "+MON.mv+"\n"+MON.rows.map((S,i)=>(i+1)+") "+S.name+": حضر "+S.present+" من "+S.req+" • غاب "+S.absent+(S.leave?" • إجازات "+S.leave:"")+(S.hol?" • عطلات "+S.hol:"")+" • تأخر "+S.lateCount+" مرة ("+fmtDur(S.lateSec)+") • خروج مبكر "+fmtDur(S.earlySec)+" • ساعات العمل "+fmtDur(S.workedSec)+(S.otSec?" • إضافي "+fmtDur(S.otSec):"")+(S.noOut?" • بدون انصراف "+S.noOut:"")).join("\n"));};
-$("monCsvBtn").onclick=()=>{if(!MON)return;saveCsv("attendance-summary-"+MON.mv+".csv",[["الموظف","أيام العمل المطلوبة","أيام الحضور","أيام الغياب","أيام الإجازات","أيام العطلات","مرات التأخير","إجمالي التأخير (ثانية)","إجمالي التأخير","خروج مبكر (ثانية)","خروج مبكر","ساعات العمل (ثانية)","ساعات العمل","ساعات العمل (رقم)","إضافي (ثانية)","إضافي","أيام بدون انصراف","أيام حضور في الراحة أو العطلة"]].concat(MON.rows.map(S=>[S.name,S.req,S.present,S.absent,S.leave,S.hol,S.lateCount,S.lateSec,fmtDur(S.lateSec),S.earlySec,fmtDur(S.earlySec),S.workedSec,fmtDur(S.workedSec),(S.workedSec/3600).toFixed(2),S.otSec,fmtDur(S.otSec),S.noOut,S.extra])));};
-$("monCsv2Btn").onclick=()=>{if(!MON)return;const rows=[["الموظف","التاريخ","اليوم","الحالة","حضور","انصراف","المسافة (م)","التأخير (ثانية)","التأخير","خروج مبكر (ثانية)","ساعات العمل (ثانية)","ساعات العمل","إضافي (ثانية)","تسجيل يدوي"]];MON.rows.forEach(S=>{MON.details[S.uid].forEach(ds=>rows.push([S.name,ds.date,DAYN[dowOf(ds.date)],KINDAR[ds.kind]+(ds.kind==="leave"&&ds.lv?" ("+LEAVEAR[ds.lv.type]+")":"")+(ds.kind==="holiday"&&ds.hol?" ("+ds.hol.name+")":"")+((ds.kind==="present"||ds.kind==="late")&&!ds.isW?" (يوم راحة)":"")+(ds.bad?" (تسجيل غير صالح)":""),ds.ci?timeOfS(ds.inTs):"",ds.co?timeOfS(ds.outTs):"",(ds.ci&&!ds.ci.manual)?Math.round(ds.ci.distance||0):"",ds.lateSec,fmtDur(ds.lateSec),ds.earlySec,ds.workedSec,fmtDur(ds.workedSec),ds.otSec,((ds.ci&&ds.ci.manual)||(ds.co&&ds.co.manual))?"نعم":""]));});saveCsv("attendance-details-"+MON.mv+".csv",rows);};
+function csvAllowed(){if(!planOf(currentCompany).locked)return true;say("الاشتراك منتهي. جدّد الباقة من «اشتراك الشركة» أعلى الصفحة عشان تقدر تصدّر ملفات Excel.");return false;}
+$("monCsvBtn").onclick=()=>{if(!MON||!csvAllowed())return;saveCsv("attendance-summary-"+MON.mv+".csv",[["الموظف","أيام العمل المطلوبة","أيام الحضور","أيام الغياب","أيام الإجازات","أيام العطلات","مرات التأخير","إجمالي التأخير (ثانية)","إجمالي التأخير","خروج مبكر (ثانية)","خروج مبكر","ساعات العمل (ثانية)","ساعات العمل","ساعات العمل (رقم)","إضافي (ثانية)","إضافي","أيام بدون انصراف","أيام حضور في الراحة أو العطلة"]].concat(MON.rows.map(S=>[S.name,S.req,S.present,S.absent,S.leave,S.hol,S.lateCount,S.lateSec,fmtDur(S.lateSec),S.earlySec,fmtDur(S.earlySec),S.workedSec,fmtDur(S.workedSec),(S.workedSec/3600).toFixed(2),S.otSec,fmtDur(S.otSec),S.noOut,S.extra])));};
+$("monCsv2Btn").onclick=()=>{if(!MON||!csvAllowed())return;const rows=[["الموظف","التاريخ","اليوم","الحالة","حضور","انصراف","المسافة (م)","التأخير (ثانية)","التأخير","خروج مبكر (ثانية)","ساعات العمل (ثانية)","ساعات العمل","إضافي (ثانية)","تسجيل يدوي"]];MON.rows.forEach(S=>{MON.details[S.uid].forEach(ds=>rows.push([S.name,ds.date,DAYN[dowOf(ds.date)],KINDAR[ds.kind]+(ds.kind==="leave"&&ds.lv?" ("+LEAVEAR[ds.lv.type]+")":"")+(ds.kind==="holiday"&&ds.hol?" ("+ds.hol.name+")":"")+((ds.kind==="present"||ds.kind==="late")&&!ds.isW?" (يوم راحة)":"")+(ds.bad?" (تسجيل غير صالح)":""),ds.ci?timeOfS(ds.inTs):"",ds.co?timeOfS(ds.outTs):"",(ds.ci&&!ds.ci.manual)?Math.round(ds.ci.distance||0):"",ds.lateSec,fmtDur(ds.lateSec),ds.earlySec,ds.workedSec,fmtDur(ds.workedSec),ds.otSec,((ds.ci&&ds.ci.manual)||(ds.co&&ds.co.manual))?"نعم":""]));});saveCsv("attendance-details-"+MON.mv+".csv",rows);};
 
 /* ===== تبويب الإجازات (المدير) ===== */
 function updateLvBadge(){let n=0;Object.keys(leavesByUid).forEach(u=>leavesByUid[u].forEach(l=>{if(l.status==="pending")n++;}));const b=document.querySelector('#companyTabs [data-t="Lv"]');if(b)b.textContent="🗓️ الإجازات"+(n?" ("+n+")":"");}
@@ -959,6 +1059,7 @@ async function renderEmployee(member){
  const company=cs.val(),me=es.val();
  if(!company||!me){showView("pendingView");$("pendingStatus").textContent="تعذر العثور على بياناتك. تواصل مع مدير الشركة.";return;}
  if(!company.active||me.active===false){showView("pendingView");$("pendingStatus").textContent=!company.active?"الشركة موقوفة حالياً. تواصل مع المدير.":"حسابك موقوف. تواصل مع المدير.";return;}
+ if(planOf(company).locked){showView("pendingView");$("pendingStatus").textContent="اشتراك الشركة منتهي. تواصل مع المدير لتجديده.";return;}
  currentCompany=company;myEmp=me;myBranchId=me.branchId||"";branchesCache=(company.settings&&company.settings.branches)||{};myBranch=branchesCache[myBranchId]||null;
  setHolidaysObj((company.settings&&company.settings.holidays)||{});
  $("empWelcome").textContent="أهلاً "+me.name;
@@ -1005,6 +1106,7 @@ async function doAttendance(type){
  const btn=type==="checkIn"?$("checkInBtn"):$("checkOutBtn");btn.disabled=true;
  try{
   if(!myBranch)throw new Error("لم يحدد المدير فرعك بعد.");
+  if(planOf(currentCompany).locked)throw new Error("اشتراك الشركة منتهي. تواصل مع المدير.");
   const sh=await currentShift(),eff=sh.eff,date=sh.date;
   if(type==="checkIn"&&sh.rec.checkIn)throw new Error("سجلت حضورك بالفعل في هذه الوردية.");
   if(type==="checkOut"&&!(sh.rec.checkIn&&!sh.rec.checkOut))throw new Error("لازم تسجل الحضور أولاً، أو أنك سجلت انصرافك بالفعل.");
@@ -1046,74 +1148,4 @@ function renderMyLeaves(){
  $("myBal").textContent=(q!=null?"رصيدك السنوي: "+q+" يوم • استخدمت: "+used+" • المتبقي: "+(q-used)+"\n":"")+"إجازات مرضية هذه السنة: "+c.sick+" يوم • بدون أجر: "+c.unpaid+" يوم";
  $("myLeaves").innerHTML=myLeaves.length?myLeaves.slice(0,15).map(l=>{
   const wd=l.type==="permission"?null:leaveWorkDays(l,myEmp,"0000-01-01","9999-12-31"),cls=l.status==="approved"?"bok":l.status==="rejected"?"bbad":"bwarn";
-  return '<div class="item"><div class="row"><h3>'+esc(LEAVEAR[l.type])+'</h3><span class="badge '+cls+'">'+LSTAT[l.status]+'</span></div><p class="muted pl">'+esc(lvDesc(l))+(wd!=null?" — "+wd+" يوم عمل":"")+(l.reason?"\nالسبب: "+esc(l.reason):"")+(l.adminNote?"\nملاحظة المدير: "+esc(l.adminNote):"")+'</p>'+(l.status==="pending"?'<div class="actions"><button class="danger" data-mact="cancel" data-id="'+esc(l.id)+'">↩️ إلغاء الطلب</button></div>':"")+'</div>';
- }).join(""):'<span class="muted">ما عندكش طلبات.</span>';
- const today=dayStr(NOW()),up=holidaysCache.filter(h=>h.to>=today).slice(0,5);
- $("myHolidays").innerHTML=up.length?up.map(h=>'<div class="item"><div class="row"><b>'+esc(h.name)+'</b><span class="badge binfo">'+(h.from===h.to?esc(h.from):esc(h.from)+" ← "+esc(h.to))+'</span></div></div>').join(""):'<span class="muted">لا توجد عطلات قادمة.</span>';
-}
-$("lvSendBtn").onclick=async()=>{
- const b=$("lvSendBtn");b.disabled=true;
- try{
-  const rec=readLeaveForm("lv");
-  if(rec.type!=="permission"&&myLeaves.some(l=>l.type!=="permission"&&l.status!=="rejected"&&!(rec.to<l.from||rec.from>l.to)))throw new Error("عندك إجازة أو طلب آخر متداخل مع التواريخ دي.");
-  rec.status="pending";rec.empName=myEmp.name;rec.createdAt=TS;
-  await db.ref("leaves/"+currentCompanyId+"/"+currentUser.uid).push().set(rec);
-  ["lvFrom","lvTo","lvReason","lvPFrom","lvPTo"].forEach(i=>$(i).value="");
-  setMsg("lvMsg","تم إرسال الطلب للمدير ✅ هتشوف القرار هنا.","success");
-  await loadMyLeaves();renderMyLeaves();
- }catch(err){setMsg("lvMsg",friendlyError(err),"error");}finally{b.disabled=false;}
-};
-$("myLeaves").addEventListener("click",async ev=>{
- const b=ev.target.closest("[data-mact]");if(!b)return;
- if(!(await ask("إلغاء هذا الطلب؟","إلغاء الطلب")))return;
- b.disabled=true;
- try{await db.ref("leaves/"+currentCompanyId+"/"+currentUser.uid+"/"+b.getAttribute("data-id")).remove();await loadMyLeaves();renderMyLeaves();}
- catch(err){say("تعذر الإلغاء: "+friendlyError(err));b.disabled=false;}
-});
-
-/* ===== ملخص الشهر (الموظف) ===== */
-$("myMonthBtn").onclick=loadMyMonth;
-async function loadMyMonth(){
- const mv=$("myMonth").value||dayStr(NOW()).slice(0,7);
- $("myMonList").textContent="جار التحميل...";$("myMonStats").innerHTML="";
- try{
-  const ym=mv.split("-").map(Number),n=new Date(ym[0],ym[1],0).getDate(),today=dayStr(NOW()),dates=[];
-  for(let d=1;d<=n;d++){const ds=mv+"-"+p2(d);if(ds>today)break;dates.push(ds);}
-  if(!dates.length){$("myMonList").textContent="هذا الشهر لم يبدأ بعد.";return;}
-  const snaps=await Promise.all(dates.map(d=>db.ref("attendance/"+currentCompanyId+"/"+d+"/"+currentUser.uid).once("value")));
-  const S={req:0,present:0,absent:0,lateCount:0,lateSec:0,earlySec:0,workedSec:0,otSec:0,noOut:0,leave:0,hol:0},list=[];
-  snaps.forEach((s,i)=>{
-   const date=dates[i],ds=dayStatus(date,myEmp,s.val()||{},currentUser.uid);list.push(ds);
-   if(ds.isW&&ds.inRange&&!ds.hol&&!ds.lv)S.req++;
-   if(ds.kind==="present"||ds.kind==="late"){S.present++;if(ds.lateSec>0){S.lateCount++;S.lateSec+=ds.lateSec;}S.earlySec+=ds.earlySec;S.workedSec+=ds.workedSec;S.otSec+=ds.otSec;if(!ds.co&&ds.ended)S.noOut++;}
-   else if(ds.kind==="absent")S.absent++;
-   else if(ds.kind==="leave")S.leave++;
-   else if(ds.kind==="holiday")S.hol++;
-  });
-  $("myMonStats").innerHTML='<div class="stat"><b>'+S.req+'</b><span>أيام العمل المطلوبة</span></div><div class="stat"><b>'+S.present+'</b><span>أيام الحضور</span></div><div class="stat"><b>'+S.absent+'</b><span>أيام الغياب</span></div><div class="stat"><b>'+S.leave+'</b><span>أيام الإجازات</span></div><div class="stat"><b>'+S.hol+'</b><span>أيام العطلات</span></div><div class="stat"><b>'+S.lateCount+'</b><span>مرات التأخير</span></div><div class="stat"><b>'+fmtDur(S.lateSec)+'</b><span>إجمالي وقت التأخير</span></div><div class="stat"><b>'+fmtDur(S.earlySec)+'</b><span>إجمالي الخروج المبكر</span></div><div class="stat"><b>'+fmtDur(S.workedSec)+'</b><span>إجمالي ساعات العمل</span></div><div class="stat"><b>'+fmtDur(S.otSec)+'</b><span>إجمالي الإضافي</span></div>';
-  $("myMonList").innerHTML='<div class="tblWrap"><table><tr><th>التاريخ</th><th>اليوم</th><th>الحالة</th><th>حضور</th><th>انصراف</th><th>ساعات العمل</th></tr>'+list.map(ds=>'<tr><td>'+ds.date.slice(5)+'</td><td>'+DAYN[dowOf(ds.date)]+'</td><td><span class="badge '+ds.cls+'">'+esc(ds.label)+'</span></td><td>'+(ds.ci?timeOfS(ds.inTs):"-")+'</td><td>'+(ds.co?timeOfS(ds.outTs):"-")+'</td><td>'+(ds.workedSec>0?fmtDur(ds.workedSec):"-")+'</td></tr>').join("")+'</table></div>'+(S.noOut?'<p class="muted">عندك '+S.noOut+' يوم نسيت فيه تسجيل الانصراف.</p>':"");
- }catch(err){$("myMonList").textContent="تعذر تحميل الملخص: "+friendlyError(err);}
-}
-
-/* ===== توجيه المستخدم ===== */
-async function renderUser(user){
- currentUser=user;
- try{
-  const admin=await db.ref("platformAdmins/"+user.uid).once("value");
-  if(admin.val()===true){await renderOwner();return;}
-  if(!user.emailVerified&&new Date(user.metadata.creationTime)>=VERIFY_FROM){showVerifyView(user);return;}
-  const ms=await db.ref("memberships/"+user.uid).once("value"),member=ms.val();
-  if(member&&member.active!==false){syncEmail(user,member);if(member.role==="employee"){await renderEmployee(member);return;}await renderCompany(member);return;}
-  if(member&&member.active===false){showView("pendingView");$("pendingStatus").textContent="حسابك موقوف. تواصل مع مدير الشركة.";return;}
-  const rs=await db.ref("pendingCompanyRequests/"+user.uid).once("value"),request=rs.val();
-  showView("pendingView");
-  if(request&&request.email&&request.email!==user.email)db.ref("pendingCompanyRequests/"+user.uid+"/email").set(user.email).catch(()=>{});
-  if(request&&request.status==="rejected")$("pendingStatus").textContent="تم رفض طلب الشركة. يرجى التواصل مع مالك المنصة.";
-  else if(request&&request.status==="approved")$("pendingStatus").textContent="تمت الموافقة على طلبك. اضغط «تحديث الحالة».";
-  else $("pendingStatus").textContent="طلب شركتك قيد المراجعة. ستتمكن من الدخول بعد الموافقة.";
- }catch(err){showView("authView");showMessage("حدث خطأ في تحميل الحساب: "+friendlyError(err),"error");}
-}
-auth.onAuthStateChanged(user=>{if(user)renderUser(user);else{currentUser=null;currentCompanyId=null;leavesByUid={};showView("authView");}});
-</script>
-</body>
-</html>
+  return '<div class="item"><div class="row"><h3>'+esc(LEAVEAR[l.type])+'</h3><span class="badge '+cls+'">'+LSTAT[l.status]+'</span></div><p class="muted pl">'+esc(lvDesc(l))+(wd!=null?" — "+wd+" يوم عمل":"")+(l.reason?"\nالسبب: "+esc(l.reason):"")+(l.adminNote?"\nملاحظة المدير: "+esc(l.adminNote):"")+'</p>'+(l.status==="pending"?'<div class="actions"><button class="danger" data-mact
