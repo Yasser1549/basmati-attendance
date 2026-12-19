@@ -1,7 +1,7 @@
 /* ===== إعدادات يمكنك تعديلها ===== */
 const SUPPORT_WHATSAPP="201027948084";
 const VERIFY_FROM=new Date("2026-12-10T00:00:00Z");
-const APP_VERSION="1.3.2";
+const APP_VERSION="1.3.4";
 
 /* ===== الباقات ===== */
 const PLANS={
@@ -19,7 +19,7 @@ const TRIAL_DAYS=14;
 const GRACE_DAYS=3;
 const PAY_INFO="حوّل قيمة الاشتراك ثم أرسل صورة التحويل على واتساب الدعم وهنفعّل باقتك.";
 
-const POLICY="سياسة الخصوصية وشروط الاستخدام — بصمتي\n\n1) البيانات التي نجمعها\nالاسم والبريد الإلكتروني ورقم الهاتف (اختياري) والمسمى الوظيفي وجدول الدوام، وأوقات الحضور والانصراف، وإحداثيات الموقع لحظة تسجيل الحضور أو الانصراف فقط.\n\n2) الغرض\nحساب الحضور والتأخير والإجازات وإعداد تقارير لجهة العمل.\n\n3) الموقع الجغرافي\nلا نتتبع حركتك. يُقرأ موقع جهازك فقط عند ضغطك على «تسجيل حضور» أو «تسجيل انصراف» للتأكد أنك داخل نطاق الفرع.\n\n4) من يطّلع على بياناتك\nمدير شركتك، ومشرف المنصة لأغراض الدعم الفني. لا نبيع بياناتك ولا نشاركها مع جهات إعلانية.\n\n5) التخزين والحماية\nتُخزَّن البيانات على خدمات Google Firebase، ويقتصر الوصول إليها على الحسابات المصرّح لها.\n\n6) حقوقك\nيمكنك طلب تصحيح بياناتك أو حذفها من مدير شركتك أو عبر الدعم.\n\n7) مسؤولية الشركة\nالشركة مسؤولة عن إبلاغ موظفيها باستخدام النظام، ومراجعة التقارير قبل اتخاذ أي قرار يخص الأجور أو الجزاءات.\n\n8) الاستخدام المقبول\nيُمنع تزييف الموقع أو التلاعب بالتسجيلات أو مشاركة الحساب. يحق لنا إيقاف أي حساب مخالف.\n\n9) إخلاء المسؤولية\nالخدمة مقدمة «كما هي»، وقد تتأثر بجودة الإنترنت أو GPS أو إعدادات الجهاز.\n\n10) التعديل\nقد نحدّث هذه السياسة، واستمرار الاستخدام يعني الموافقة على التحديث.";
+const POLICY="سياسة الخصوصية وشروط الاستخدام — بصمتي\n\n1) البيانات التي نجمعها\nالاسم والبريد الإلكتروني ورقم الهاتف (اختياري) والمسمى الوظيفي وجدول الدوام، وأوقات الحضور والانصراف، وإحداثيات الموقع لحظة تسجيل الحضور أو الانصراف فقط.\n\n2) الغرض\nحساب الحضور والتأخير والإجازات وإعداد تقارير لجهة العمل.\n\n3) الموقع الجغرافي\nلا نتتبع حركتك. يُقرأ موقع جهازك فقط عند ضغطك على «تسجيل حضور» أو «تسجيل انصراف» للتأكد أنك داخل نطاق الفرع.\n\n4) من يطّلع على بياناتك\nمدير شركتك، ومشرف المنصة لأغراض الدعم الفني. لا نبيع بياناتك ولا نشاركها مع جهات إعلانية.\n\n5) التخزين والحماية\nتُخزَّن البيانات على خدمات Google Firebase، ويقتصر الوصول إليها على الحسابات المصرّح لها.\n\n6) حقوقك\nيمكنك طلب تصحيح بياناتك أو حذفها من مدير شركتك أو عبر الدعم. عند حذف موظف من الشركة تُحفظ سجلات حضوره وإجازاته السابقة في أرشيف الشركة لأغراض التقارير والمراجعة، ويمكن طلب حذفها نهائياً عبر الدعم.\n\n7) مسؤولية الشركة\nالشركة مسؤولة عن إبلاغ موظفيها باستخدام النظام، ومراجعة التقارير قبل اتخاذ أي قرار يخص الأجور أو الجزاءات. التنبيهات التلقائية (مثل «موقع مشتبه») مؤشرات للمراجعة فقط وليست إثباتاً.\n\n8) الاستخدام المقبول\nيُمنع تزييف الموقع أو التلاعب بالتسجيلات أو مشاركة الحساب. يحق لنا إيقاف أي حساب مخالف.\n\n9) إخلاء المسؤولية\nالخدمة مقدمة «كما هي»، وقد تتأثر بجودة الإنترنت أو GPS أو إعدادات الجهاز.\n\n10) التعديل\nقد نحدّث هذه السياسة، واستمرار الاستخدام يعني الموافقة على التحديث.";
 
 const firebaseConfig = {
  apiKey:"AIzaSyABhxgntb9dMo7LsSR4VVRrfq9owWHTCIQ",
@@ -45,7 +45,7 @@ $("ver").textContent=APP_VERSION;
 /* قطع الاتصال عند الخمول */
 let idleT=null;
 function sleepSoon(ms){clearTimeout(idleT);idleT=setTimeout(()=>{try{db.goOffline();}catch(e){}},ms);}
-function wake(){try{db.goOnline();}catch(e){}sleepSoon(60000);}
+function wake(){try{db.goOnline();}catch(e){}sleepSoon(45000);}
 ["click","touchstart","keydown","input"].forEach(ev=>document.addEventListener(ev,wake,true));
 document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(idleT);try{db.goOffline();}catch(e){}}else wake();});
 wake();
@@ -84,6 +84,7 @@ function showMessage(text,type){setMsg("authMessage",text,type);}
 function branchMessage(text,type){setMsg("branchMessage",text,type);}
 function friendlyError(e){const errors={"auth/invalid-credential":"بيانات الدخول غير صحيحة.","auth/wrong-password":"كلمة المرور غير صحيحة.","auth/user-not-found":"بيانات الدخول غير صحيحة.","auth/email-already-in-use":"البريد مسجل بالفعل.","auth/weak-password":"كلمة المرور ضعيفة (6 أحرف على الأقل).","auth/invalid-email":"البريد الإلكتروني غير صحيح.","auth/missing-email":"اكتب البريد الإلكتروني.","auth/too-many-requests":"محاولات كثيرة، حاول بعد قليل.","auth/network-request-failed":"تأكد من اتصال الإنترنت.","auth/user-disabled":"هذا الحساب موقوف.","auth/requires-recent-login":"سجّل خروج وادخل تاني ثم حاول.","auth/operation-not-allowed":"العملية غير مفعّلة في إعدادات Firebase.","PERMISSION_DENIED":"لا توجد صلاحية لتنفيذ العملية."};if(e&&e.message&&/permission_denied/i.test(e.message))return errors.PERMISSION_DENIED;return errors[e.code]||e.message||"حدث خطأ.";}
 function getPos(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error("المتصفح لا يدعم تحديد الموقع."));navigator.geolocation.getCurrentPosition(res,e=>rej(new Error(e.code===1?"لم تسمح للتطبيق بالوصول للموقع. فعّل الإذن ثم أعد المحاولة.":e.code===3?"انتهت مهلة تحديد الموقع. تأكد من تشغيل GPS وحاول مرة أخرى.":"تعذر تحديد موقعك. فعّل GPS وحاول مرة أخرى.")),{enableHighAccuracy:true,timeout:25000,maximumAge:0});});}
+function withTimeout(p,ms){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error("الشبكة مشغولة أو ضعيفة ومقدرناش نتأكد من التسجيل. استنى دقيقة، وافتح التطبيق تاني وراجع حالة حضورك قبل ما تحاول مرة تانية.")),ms);p.then(v=>{clearTimeout(t);res(v);},e=>{clearTimeout(t);rej(e);});});}
 async function copyText(t){try{await navigator.clipboard.writeText(t);say("تم النسخ ✅");}catch(e){const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{document.execCommand("copy");say("تم النسخ ✅");}catch(z){say("تعذر النسخ");}document.body.removeChild(x);}}
 async function saveCsv(name,rows){const csv="\uFEFF"+rows.map(r=>r.map(c=>'"'+String(c==null?"":c).replace(/"/g,'""')+'"').join(",")).join("\r\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});try{const f=new File([blob],name,{type:"text/csv"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return;}}catch(e){if(e&&e.name==="AbortError")return;}const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);say("تم تجهيز الملف. لو ما نزلش استخدم زر النسخ.");}
 
@@ -256,24 +257,34 @@ function recStats(date,rec,eff,perm){
  return o;
 }
 function validTs(date,ts){const s=dateAt(date,"00:00").getTime();return typeof ts==="number"&&ts>=s-6*3600000&&ts<=s+40*3600000;}
-function dayStatus(date,e,rec,uid){
+function dayStatus(date,e,rec,uid,all){
  let bad=false;
  if(rec&&((rec.checkIn&&!validTs(date,rec.checkIn.ts))||(rec.checkOut&&!validTs(date,rec.checkOut.ts)))){bad=true;rec=null;}
+ let sus="";
+ if(all&&rec&&rec.checkIn&&!rec.checkIn.manual){
+  const c0=rec.checkIn;
+  if(Number(c0.accuracy)<=1)sus="دقة GPS مثالية بشكل غير طبيعي";
+  else{
+   const key=Math.round(Number(c0.lat)*1e6)+","+Math.round(Number(c0.lng)*1e6);
+   for(const o in all){const x=all[o]&&all[o].checkIn;if(o!==uid&&x&&!x.manual&&(Math.round(Number(x.lat)*1e6)+","+Math.round(Number(x.lng)*1e6))===key){sus="نفس إحداثيات موظف آخر بالضبط";break;}}
+  }
+ }
  const eff=effSched(e,branchesCache[e.branchId],date),isW=eff.days.includes(dowOf(date)),perm=permOn(uid,date),st=recStats(date,rec,eff,perm);
- const created=e.createdAt?dayStr(new Date(e.createdAt)):"0000-00-00",inRange=date>=created,ended=NOW()>shiftEnd(date,eff.start,eff.end);
+ const created=e.createdAt?dayStr(new Date(e.createdAt)):"0000-00-00",delDay=e.deletedAt?dayStr(new Date(e.deletedAt)):"9999-12-31",inRange=date>=created&&date<=delDay,ended=NOW()>shiftEnd(date,eff.start,eff.end);
  const hol=holidayOn(date),lv=leaveOn(uid,date),flag=bad?" ⚠️ تسجيل غير صالح":"";
  let kind,label,cls;
  if(st.ci){
   if(st.lateSec>0){kind="late";label="متأخر "+fmtDur(st.lateSec);cls="bwarn";}else{kind="present";label="حاضر";cls="bok";}
   if(!isW)label+=" (يوم راحة)";else if(hol)label+=" (عطلة)";else if(lv)label+=" (إجازة)";
   if(perm)label+=" 🕐 إذن";
+  if(sus)label+=" 🚩 موقع مشتبه";
  }
  else if(!isW||!inRange){kind="rest";label=(inRange?"راحة أسبوعية":"-")+flag;cls="bmut";}
  else if(hol){kind="holiday";label="عطلة: "+hol.name;cls="binfo";}
  else if(lv){kind="leave";label="إجازة "+LEAVEAR[lv.type];cls="binfo";}
  else if(ended){kind="absent";label="غائب"+flag;cls="bbad";}
  else{kind="pending";label="لم يسجل"+flag;cls="bmut";}
- return Object.assign({kind,label,cls,isW,inRange,ended,eff,date,hol,lv,perm,bad},st);
+ return Object.assign({kind,label,cls,isW,inRange,ended,eff,date,hol,lv,perm,bad,sus},st);
 }
 const KINDAR={present:"حاضر",late:"متأخر",absent:"غائب",rest:"راحة",pending:"لم يسجل",leave:"إجازة",holiday:"عطلة"};
 
@@ -422,7 +433,7 @@ function companyTab(t){
 }
 $("companyTabs").addEventListener("click",ev=>{const b=ev.target.closest("[data-t]");if(b)companyTab(b.getAttribute("data-t"));});
 function updateOnb(){
- const br=Object.keys(branchesCache).length,emps=Object.keys(employeesCache).filter(u=>employeesCache[u].role==="employee").length;
+ const br=Object.keys(branchesCache).length,emps=Object.keys(employeesCache).filter(u=>employeesCache[u].role==="employee"&&!employeesCache[u].deleted).length;
  const steps=[[br>0,"أضف فرعاً واحداً على الأقل (تبويب الفروع) وحدد موقعه وإنت واقف فيه"],[emps>0,"أضف موظفاً وحدد جدول دوامه (تبويب الموظفين)"],[holidaysCache.length>0,"أضف العطلات الرسمية (اختياري — تبويب الإجازات)"]];
  $("onbCard").classList.toggle("hidden",br>0&&emps>0);
  $("onbList").innerHTML=steps.map(s=>'<div class="chk">'+(s[0]?"✅":"⬜")+' '+esc(s[1])+'</div>').join("");
@@ -443,7 +454,7 @@ async function loadBranches(){
    const box=document.createElement("div");box.className="item";const title=document.createElement("h3");title.textContent=b.name||"فرع";
    const details=document.createElement("p");details.className="muted";details.textContent="الموقع: "+Number(b.latitude).toFixed(6)+", "+Number(b.longitude).toFixed(6)+" | النطاق: "+b.radiusMeters+" متر | الدوام: "+b.workStart+" - "+b.workEnd+(isOver(b.workStart,b.workEnd)?" 🌙 ليلي":"")+" | سماح التأخير: "+b.graceMinutes+" دقيقة";
    const actions=document.createElement("div");actions.className="actions";const edit=document.createElement("button");edit.className="secondary";edit.textContent="تعديل الفرع";edit.onclick=()=>editBranch(id,b);
-   const del=document.createElement("button");del.className="danger";del.textContent="حذف الفرع";del.onclick=async()=>{const cnt=Object.keys(employeesCache).filter(u=>employeesCache[u].branchId===id).length;if(!(await ask((cnt?"فيه "+cnt+" موظف تابعين لهذا الفرع وهيفضلوا من غير فرع (ومش هيقدروا يسجلوا حضور) لحد ما تحدد لهم فرع تاني.\n\n":"")+"هل تريد حذف هذا الفرع؟","حذف")))return;try{await db.ref("companies/"+currentCompanyId+"/settings/branches/"+id).remove();if(currentEditingBranchId===id)resetBranchForm();await loadBranches();await loadEmployees();}catch(e){say("تعذر الحذف: "+friendlyError(e));}};
+   const del=document.createElement("button");del.className="danger";del.textContent="حذف الفرع";del.onclick=async()=>{const cnt=Object.keys(employeesCache).filter(u=>employeesCache[u].branchId===id&&!employeesCache[u].deleted).length;if(!(await ask((cnt?"فيه "+cnt+" موظف تابعين لهذا الفرع وهيفضلوا من غير فرع (ومش هيقدروا يسجلوا حضور) لحد ما تحدد لهم فرع تاني.\n\n":"")+"هل تريد حذف هذا الفرع؟","حذف")))return;try{await db.ref("companies/"+currentCompanyId+"/settings/branches/"+id).remove();if(currentEditingBranchId===id)resetBranchForm();await loadBranches();await loadEmployees();}catch(e){say("تعذر الحذف: "+friendlyError(e));}};
    actions.append(edit,del);box.append(title,details,actions);$("branchesList").append(box);
   });
  }catch(err){$("branchesList").textContent="تعذر تحميل الفروع: "+friendlyError(err);}
@@ -468,9 +479,10 @@ async function loadEmployees(){
  $("employeesList").textContent="جار التحميل...";
  try{
   const snap=await db.ref("employees/"+currentCompanyId).once("value");employeesCache=snap.val()||{};
-  const ids=Object.keys(employeesCache).sort((a,b)=>(employeesCache[a].role==="companyAdmin"?0:1)-(employeesCache[b].role==="companyAdmin"?0:1)||String(employeesCache[a].name).localeCompare(String(employeesCache[b].name),"ar"));
-  if(!ids.length){$("employeesList").textContent="لا يوجد موظفون بعد.";return;}
-  $("employeesList").innerHTML=ids.map(uid=>{
+  const all=Object.keys(employeesCache).sort((a,b)=>(employeesCache[a].role==="companyAdmin"?0:1)-(employeesCache[b].role==="companyAdmin"?0:1)||String(employeesCache[a].name).localeCompare(String(employeesCache[b].name),"ar"));
+  const ids=all.filter(u=>!employeesCache[u].deleted),gone=all.filter(u=>employeesCache[u].deleted&&employeesCache[u].role==="employee");
+  if(!ids.length&&!gone.length){$("employeesList").textContent="لا يوجد موظفون بعد.";return;}
+  let html=ids.map(uid=>{
    const e=employeesCache[uid],isAdmin=e.role==="companyAdmin",on=e.active!==false;
    let h='<div class="item"><div class="row"><h3>'+esc(e.name)+(isAdmin?" (المدير)":"")+'</h3><span class="badge '+(on?"bok":"bbad")+'">'+(on?"نشط":"موقوف")+'</span></div><p class="muted">'+esc(e.email||"")+(e.phone?" — "+esc(e.phone):"")+(e.jobTitle?" — "+esc(e.jobTitle):"")+'</p>';
    if(!isAdmin){
@@ -478,9 +490,17 @@ async function loadEmployees(){
     h+='<div class="field"><label>الفرع</label><select data-act="branch" data-id="'+esc(uid)+'"><option value="">— بدون فرع —</option>'+Object.keys(branchesCache).map(b=>'<option value="'+esc(b)+'"'+(e.branchId===b?" selected":"")+'>'+esc(branchesCache[b].name||"فرع")+'</option>').join("")+'</select></div>';
     h+='<div class="actions"><button class="secondary" data-act="sched" data-id="'+esc(uid)+'">⚙️ بيانات الموظف والدوام والرصيد</button></div>';
     h+='<div class="actions"><button class="'+(on?"danger":"success")+'" data-act="toggle" data-id="'+esc(uid)+'">'+(on?"إيقاف الموظف":"تفعيل الموظف")+'</button><button class="secondary" data-act="reset" data-id="'+esc(uid)+'">رابط تغيير كلمة المرور</button></div>';
+    h+='<div class="actions"><button class="danger" data-act="del" data-id="'+esc(uid)+'">🗑️ حذف الموظف (مع حفظ سجله في الأرشيف)</button></div>';
    }
    return h+'</div>';
   }).join("");
+  if(gone.length){
+   html+='<h3>🗄️ أرشيف الموظفين المحذوفين ('+gone.length+')</h3><p class="muted">دول موظفين محذوفين: مش بيقدروا يدخلوا، وسجل حضورهم وإجازاتهم محفوظ في التقارير. تقدر تسترجع أي واحد منهم.</p>'+gone.map(uid=>{
+    const e=employeesCache[uid];
+    return '<div class="item"><div class="row"><h3>'+esc(e.name)+'</h3><span class="badge bmut">مؤرشف</span></div><p class="muted">'+esc(e.email||"")+(e.deletedAt?" — حُذف في "+dayStr(new Date(e.deletedAt)):"")+'</p><div class="actions"><button class="success" data-act="restore" data-id="'+esc(uid)+'">♻️ استعادة الموظف</button></div></div>';
+   }).join("");
+  }
+  $("employeesList").innerHTML=html;
  }catch(err){$("employeesList").textContent="تعذر تحميل الموظفين: "+friendlyError(err);}
  finally{updateOnb();}
 }
@@ -492,6 +512,20 @@ $("employeesList").addEventListener("click",async ev=>{
  try{
   if(act==="toggle"){const on=e.active!==false;if(!on){const lm=limitMsg();if(lm){await say(lm);b.disabled=false;return;}}if(!(await ask(on?"إيقاف هذا الموظف؟ لن يستطيع تسجيل الحضور.":"تفعيل هذا الموظف؟"))){b.disabled=false;return;}const u={};u["employees/"+currentCompanyId+"/"+uid+"/active"]=!on;u["memberships/"+uid+"/active"]=!on;await db.ref().update(u);await loadEmployees();}
   else if(act==="reset"){if(!e.email){say("لا يوجد بريد لهذا الموظف.");b.disabled=false;return;}await sendReset(e.email);say("تم إرسال رابط تغيير كلمة المرور إلى:\n"+e.email+"\nقوله يشوف الـ Inbox ومجلد Spam.");b.disabled=false;}
+  else if(act==="del"){
+   if(!(await ask("حذف الموظف «"+e.name+"»؟\n\n• هيتشال من قائمة الموظفين ومش هيقدر يدخل على الشركة.\n• سجل حضوره وإجازاته القديمة هيفضلوا محفوظين في الأرشيف وفي التقارير.\n• تقدر تسترجعه من الأرشيف في أي وقت.\n• بريده هيفضل محجوز، فلو عايز ترجعه استخدم «استعادة» بدل إضافته من جديد.","حذف"))){b.disabled=false;return;}
+   const u={},base="employees/"+currentCompanyId+"/"+uid;
+   u["memberships/"+uid]=null;u[base+"/active"]=false;u[base+"/deleted"]=true;u[base+"/deletedAt"]=TS;u[base+"/deletedBy"]=currentUser.uid;
+   await db.ref().update(u);delete $("attList").dataset.loaded;await loadEmployees();
+  }
+  else if(act==="restore"){
+   const lm=limitMsg();if(lm){await say(lm);b.disabled=false;return;}
+   if(!(await ask("استعادة الموظف «"+e.name+"»؟ هيرجع نشط ويقدر يدخل ويسجل حضور تاني. الأيام اللي بين حذفه واستعادته هتتحسب غياب في التقارير.","استعادة"))){b.disabled=false;return;}
+   const u={},base="employees/"+currentCompanyId+"/"+uid;
+   u["memberships/"+uid]={companyId:currentCompanyId,role:"employee",active:true,createdAt:TS};
+   u[base+"/active"]=true;u[base+"/deleted"]=null;u[base+"/deletedAt"]=null;u[base+"/deletedBy"]=null;
+   await db.ref().update(u);delete $("attList").dataset.loaded;await loadEmployees();
+  }
  }catch(err){say("تعذر التنفيذ: "+friendlyError(err));b.disabled=false;}
 });
 $("employeesList").addEventListener("change",async ev=>{
@@ -540,7 +574,7 @@ $("addEmployeeBtn").onclick=async()=>{
   setMsg("empMessage","تمت إضافة الموظف وأرسلنا رابط تأكيد لبريده. لازم يأكد بريده قبل أول دخول. سلّمه البريد وكلمة المرور.","success");
   await loadEmployees();
  }catch(err){
-  if(err&&err.code==="auth/email-already-in-use")setMsg("empMessage","البريد ده مسجل بالفعل (غالباً الموظف مضاف قبل كده). مفيش داعي تضيفه تاني: لتغيير أيام وأوقات دوامه افتح «⚙️ بيانات الموظف والدوام والرصيد» من قائمة موظفي الشركة تحت، وحدد وقت كل يوم لوحده.","error");
+  if(err&&err.code==="auth/email-already-in-use")setMsg("empMessage","البريد ده مسجل بالفعل. غالباً الموظف مضاف قبل كده، أو يكون محذوف ومحفوظ في «🗄️ أرشيف الموظفين المحذوفين» تحت: لو هو هناك اضغط «♻️ استعادة الموظف». ولتغيير أيام وأوقات دوامه افتح «⚙️ بيانات الموظف والدوام والرصيد» من قائمة موظفي الشركة تحت.","error");
   else setMsg("empMessage",friendlyError(err),"error");
  }finally{button.disabled=false;}
 };
@@ -556,17 +590,17 @@ async function loadAttendance(){
   const snap=await db.ref("attendance/"+currentCompanyId+"/"+date).once("value"),rec=snap.val()||{};
   lastDayRec=rec;lastDayDate=date;
   const uids=Object.keys(employeesCache).filter(u=>employeesCache[u].role==="employee"&&employeesCache[u].active!==false);
-  let present=0,late=0,absent=0,pending=0,rest=0,off=0,out=0;const rows=[];
+  let present=0,late=0,absent=0,pending=0,rest=0,off=0,out=0,susN=0;const rows=[];
   uids.forEach(uid=>{
-   const e=employeesCache[uid],ds=dayStatus(date,e,rec[uid],uid);
+   const e=employeesCache[uid],ds=dayStatus(date,e,rec[uid],uid,rec);
    if(ds.kind==="present"||ds.kind==="late")present++;
-   if(ds.kind==="late")late++;if(ds.kind==="absent")absent++;if(ds.kind==="pending")pending++;if(ds.kind==="rest")rest++;if(ds.kind==="leave"||ds.kind==="holiday")off++;if(ds.co)out++;
+   if(ds.kind==="late")late++;if(ds.kind==="absent")absent++;if(ds.kind==="pending")pending++;if(ds.kind==="rest")rest++;if(ds.kind==="leave"||ds.kind==="holiday")off++;if(ds.co)out++;if(ds.sus)susN++;
    rows.push({uid,name:e.name,branch:(branchesCache[e.branchId]||{}).name||"-",sch:ds.isW?rangeTxt(ds.eff):"راحة",inT:ds.ci?timeOfS(ds.inTs)+(ds.ci.manual?" ✏️":""):"-",outT:ds.co?timeOfS(ds.outTs)+(ds.co.manual?" ✏️":""):"-",early:ds.earlySec,label:ds.label,cls:ds.cls});
   });
-  $("attStats").innerHTML='<div class="stat"><b>'+present+'</b><span>حاضرون</span></div><div class="stat"><b>'+late+'</b><span>متأخرون</span></div><div class="stat"><b>'+absent+'</b><span>غائبون</span></div><div class="stat"><b>'+pending+'</b><span>لم يسجلوا بعد</span></div><div class="stat"><b>'+off+'</b><span>في إجازة / عطلة</span></div><div class="stat"><b>'+rest+'</b><span>راحة أسبوعية</span></div><div class="stat"><b>'+out+'</b><span>سجلوا انصراف</span></div>';
+  $("attStats").innerHTML='<div class="stat"><b>'+present+'</b><span>حاضرون</span></div><div class="stat"><b>'+late+'</b><span>متأخرون</span></div><div class="stat"><b>'+absent+'</b><span>غائبون</span></div><div class="stat"><b>'+pending+'</b><span>لم يسجلوا بعد</span></div><div class="stat"><b>'+off+'</b><span>في إجازة / عطلة</span></div><div class="stat"><b>'+rest+'</b><span>راحة أسبوعية</span></div><div class="stat"><b>'+out+'</b><span>سجلوا انصراف</span></div>'+(susN?'<div class="stat"><b>'+susN+'</b><span>🚩 حضور مشتبه</span></div>':"");
   if(!rows.length){$("attList").textContent="لا يوجد موظفون نشطون. أضف موظفين من تبويب «الموظفين».";}
   else{
-   $("attList").innerHTML='<div class="tblWrap"><table><tr><th>الموظف</th><th>الفرع</th><th>الدوام</th><th>حضور</th><th>انصراف</th><th>خروج مبكر</th><th>الحالة</th><th>إجراء</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.branch)+'</td><td>'+r.sch+'</td><td>'+r.inT+'</td><td>'+r.outT+'</td><td>'+(r.early>0?'<span class="badge bwarn">'+fmtDur(r.early)+'</span>':"-")+'</td><td><span class="badge '+r.cls+'">'+esc(r.label)+'</span></td><td><button class="secondary tblBtn" data-fix="'+esc(r.uid)+'">✏️ تعديل</button></td></tr>').join("")+'</table></div>';
+   $("attList").innerHTML='<div class="tblWrap"><table><tr><th>الموظف</th><th>الفرع</th><th>الدوام</th><th>حضور</th><th>انصراف</th><th>خروج مبكر</th><th>الحالة</th><th>إجراء</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.branch)+'</td><td>'+r.sch+'</td><td>'+r.inT+'</td><td>'+r.outT+'</td><td>'+(r.early>0?'<span class="badge bwarn">'+fmtDur(r.early)+'</span>':"-")+'</td><td><span class="badge '+r.cls+'">'+esc(r.label)+'</span></td><td><button class="secondary tblBtn" data-fix="'+esc(r.uid)+'">✏️ تعديل</button></td></tr>').join("")+'</table></div>'+(susN?'<p class="muted">🚩 «موقع مشتبه» = إحداثيات مطابقة بالضبط لموظف آخر في نفس اليوم، أو دقة GPS مثالية بشكل غير طبيعي. ده تنبيه للمراجعة فقط وليس إثباتاً: اسأل الموظف أو راجع تسجيله.</p>':"");
    lastReportText="📊 تقرير الحضور — "+(currentCompany?currentCompany.name:"")+"\n📅 "+date+" ("+DAYN[dowOf(date)]+")\nحاضرون: "+present+" • متأخرون: "+late+" • غائبون: "+absent+" • لم يسجلوا: "+pending+" • إجازة/عطلة: "+off+"\n"+rows.map((r,i)=>(i+1)+") "+r.name+" — "+r.label+" — حضور "+r.inT+" — انصراف "+r.outT).join("\n");
    $("attCopyBtn").classList.remove("hidden");
   }
@@ -626,10 +660,11 @@ async function loadMonth(){
   const uids=Object.keys(employeesCache).filter(u=>{const e=employeesCache[u];if(e.role!=="employee")return false;return e.active!==false||Object.keys(data).some(d=>data[d]&&data[d][u]);}).sort((a,b)=>String(employeesCache[a].name).localeCompare(String(employeesCache[b].name),"ar"));
   const rows=[],details={},T={present:0,absent:0,lateCount:0,lateSec:0,workedSec:0,leave:0};
   uids.forEach(uid=>{
-   const e=employeesCache[uid],list=[],S={uid,name:e.name,req:0,present:0,absent:0,lateCount:0,lateSec:0,earlySec:0,workedSec:0,otSec:0,noOut:0,extra:0,leave:0,hol:0};
+   const e=employeesCache[uid],list=[],S={uid,name:e.name+(e.deleted?" (مؤرشف)":""),req:0,present:0,absent:0,lateCount:0,lateSec:0,earlySec:0,workedSec:0,otSec:0,noOut:0,extra:0,leave:0,hol:0,sus:0};
    for(let d=1;d<=n;d++){
     const date=mv+"-"+p2(d);if(date>today)break;
-    const ds=dayStatus(date,e,(data[date]||{})[uid],uid);list.push(ds);
+    const ds=dayStatus(date,e,(data[date]||{})[uid],uid,data[date]||{});list.push(ds);
+    if(ds.sus)S.sus++;
     if(ds.isW&&ds.inRange&&!ds.hol&&!ds.lv)S.req++;
     if(ds.kind==="present"||ds.kind==="late"){S.present++;if(!ds.isW||ds.hol)S.extra++;if(ds.lateSec>0){S.lateCount++;S.lateSec+=ds.lateSec;}S.earlySec+=ds.earlySec;S.workedSec+=ds.workedSec;S.otSec+=ds.otSec;if(!ds.co&&ds.ended)S.noOut++;}
     else if(ds.kind==="absent")S.absent++;
@@ -641,7 +676,7 @@ async function loadMonth(){
   MON={mv,rows,details};
   $("monStats").innerHTML='<div class="stat"><b>'+rows.length+'</b><span>عدد الموظفين</span></div><div class="stat"><b>'+T.present+'</b><span>إجمالي أيام الحضور</span></div><div class="stat"><b>'+T.absent+'</b><span>إجمالي أيام الغياب</span></div><div class="stat"><b>'+T.leave+'</b><span>إجمالي أيام الإجازات</span></div><div class="stat"><b>'+T.lateCount+'</b><span>مرات التأخير</span></div><div class="stat"><b>'+fmtDur(T.lateSec)+'</b><span>إجمالي وقت التأخير</span></div><div class="stat"><b>'+fmtDur(T.workedSec)+'</b><span>إجمالي ساعات العمل</span></div>';
   if(!rows.length){$("monList").textContent="لا يوجد موظفون. أضف موظفين من تبويب «الموظفين».";return;}
-  $("monList").innerHTML='<div class="tblWrap"><table><tr><th>الموظف</th><th>أيام العمل</th><th>حضر</th><th>غاب</th><th>إجازات</th><th>عطلات</th><th>مرات التأخير</th><th>إجمالي التأخير</th><th>خروج مبكر</th><th>ساعات العمل</th><th>إضافي</th><th>بدون انصراف</th><th></th></tr>'+rows.map(S=>'<tr><td>'+esc(S.name)+'</td><td>'+S.req+'</td><td>'+S.present+'</td><td>'+(S.absent?'<span class="badge bbad">'+S.absent+'</span>':"0")+'</td><td>'+S.leave+'</td><td>'+S.hol+'</td><td>'+S.lateCount+'</td><td>'+fmtDur(S.lateSec)+'</td><td>'+fmtDur(S.earlySec)+'</td><td>'+fmtDur(S.workedSec)+'</td><td>'+fmtDur(S.otSec)+'</td><td>'+S.noOut+'</td><td><button class="secondary tblBtn" data-uid="'+esc(S.uid)+'">تفاصيل</button></td></tr>').join("")+'</table></div><p class="muted">«أيام العمل» = أيام الدوام المطلوبة من بداية الشهر (أو من تاريخ إضافة الموظف) حتى اليوم، من غير الإجازات والعطلات الرسمية. التأخير يُحسب من بداية الدوام بعد انتهاء السماح. التسجيلات المعلّمة «⚠️ غير صالح» لا تُحسب حضور.</p>';
+  $("monList").innerHTML='<div class="tblWrap"><table><tr><th>الموظف</th><th>أيام العمل</th><th>حضر</th><th>غاب</th><th>إجازات</th><th>عطلات</th><th>مرات التأخير</th><th>إجمالي التأخير</th><th>خروج مبكر</th><th>ساعات العمل</th><th>إضافي</th><th>بدون انصراف</th><th>🚩 مشتبه</th><th></th></tr>'+rows.map(S=>'<tr><td>'+esc(S.name)+'</td><td>'+S.req+'</td><td>'+S.present+'</td><td>'+(S.absent?'<span class="badge bbad">'+S.absent+'</span>':"0")+'</td><td>'+S.leave+'</td><td>'+S.hol+'</td><td>'+S.lateCount+'</td><td>'+fmtDur(S.lateSec)+'</td><td>'+fmtDur(S.earlySec)+'</td><td>'+fmtDur(S.workedSec)+'</td><td>'+fmtDur(S.otSec)+'</td><td>'+S.noOut+'</td><td>'+(S.sus?'<span class="badge bwarn">'+S.sus+'</span>':"0")+'</td><td><button class="secondary tblBtn" data-uid="'+esc(S.uid)+'">تفاصيل</button></td></tr>').join("")+'</table></div><p class="muted">«أيام العمل» = أيام الدوام المطلوبة من بداية الشهر (أو من تاريخ إضافة الموظف) حتى اليوم، من غير الإجازات والعطلات الرسمية. التأخير يُحسب من بداية الدوام بعد انتهاء السماح. التسجيلات المعلّمة «⚠️ غير صالح» لا تُحسب حضور. «🚩 مشتبه» = عدد تسجيلات حضور بموقع مطابق بالضبط لموظف آخر أو بدقة GPS مثالية بشكل غير طبيعي، وهو تنبيه للمراجعة وليس إثباتاً.</p>';
   ["monCopyBtn","monCsvBtn","monCsv2Btn"].forEach(i=>$(i).classList.remove("hidden"));
  }catch(err){$("monList").textContent="تعذر تحميل التقرير الشهري: "+friendlyError(err);}
 }
@@ -651,13 +686,13 @@ function showMonthDetail(uid){
  $("monDetail").innerHTML='<div class="card"><h2>تفاصيل: '+esc(S.name)+' — '+MON.mv+'</h2><div class="tblWrap"><table><tr><th>التاريخ</th><th>اليوم</th><th>الحالة</th><th>حضور</th><th>انصراف</th><th>المسافة</th><th>خروج مبكر</th><th>ساعات العمل</th><th>إضافي</th></tr>'+list.map(ds=>'<tr><td>'+ds.date+'</td><td>'+DAYN[dowOf(ds.date)]+'</td><td><span class="badge '+ds.cls+'">'+esc(ds.label)+'</span></td><td>'+(ds.ci?timeOfS(ds.inTs)+(ds.ci.manual?" ✏️":""):"-")+'</td><td>'+(ds.co?timeOfS(ds.outTs)+(ds.co.manual?" ✏️":""):"-")+'</td><td>'+(ds.ci?(ds.ci.manual?"يدوي":Math.round(ds.ci.distance||0)+" م"):"-")+'</td><td>'+(ds.earlySec>0?fmtDur(ds.earlySec):"-")+'</td><td>'+(ds.workedSec>0?fmtDur(ds.workedSec):"-")+'</td><td>'+(ds.otSec>0?fmtDur(ds.otSec):"-")+'</td></tr>').join("")+'</table></div></div>';
  $("monDetail").scrollIntoView({behavior:"smooth",block:"start"});
 }
-$("monCopyBtn").onclick=()=>{if(!MON)return;copyText("📊 التقرير الشهري — "+(currentCompany?currentCompany.name:"")+"\n📅 "+MON.mv+"\n"+MON.rows.map((S,i)=>(i+1)+") "+S.name+": حضر "+S.present+" من "+S.req+" • غاب "+S.absent+(S.leave?" • إجازات "+S.leave:"")+(S.hol?" • عطلات "+S.hol:"")+" • تأخر "+S.lateCount+" مرة ("+fmtDur(S.lateSec)+") • خروج مبكر "+fmtDur(S.earlySec)+" • ساعات العمل "+fmtDur(S.workedSec)+(S.otSec?" • إضافي "+fmtDur(S.otSec):"")+(S.noOut?" • بدون انصراف "+S.noOut:"")).join("\n"));};
+$("monCopyBtn").onclick=()=>{if(!MON)return;copyText("📊 التقرير الشهري — "+(currentCompany?currentCompany.name:"")+"\n📅 "+MON.mv+"\n"+MON.rows.map((S,i)=>(i+1)+") "+S.name+": حضر "+S.present+" من "+S.req+" • غاب "+S.absent+(S.leave?" • إجازات "+S.leave:"")+(S.hol?" • عطلات "+S.hol:"")+" • تأخر "+S.lateCount+" مرة ("+fmtDur(S.lateSec)+") • خروج مبكر "+fmtDur(S.earlySec)+" • ساعات العمل "+fmtDur(S.workedSec)+(S.otSec?" • إضافي "+fmtDur(S.otSec):"")+(S.noOut?" • بدون انصراف "+S.noOut:"")+(S.sus?" • 🚩 مشتبه "+S.sus:"")).join("\n"));};
 function csvAllowed(){if(!planOf(currentCompany).locked)return true;say("الاشتراك منتهي. جدّد الباقة من «اشتراك الشركة» أعلى الصفحة عشان تقدر تصدّر ملفات Excel.");return false;}
-$("monCsvBtn").onclick=()=>{if(!MON||!csvAllowed())return;saveCsv("attendance-summary-"+MON.mv+".csv",[["الموظف","أيام العمل المطلوبة","أيام الحضور","أيام الغياب","أيام الإجازات","أيام العطلات","مرات التأخير","إجمالي التأخير (ثانية)","إجمالي التأخير","خروج مبكر (ثانية)","خروج مبكر","ساعات العمل (ثانية)","ساعات العمل","ساعات العمل (رقم)","إضافي (ثانية)","إضافي","أيام بدون انصراف","أيام حضور في الراحة أو العطلة"]].concat(MON.rows.map(S=>[S.name,S.req,S.present,S.absent,S.leave,S.hol,S.lateCount,S.lateSec,fmtDur(S.lateSec),S.earlySec,fmtDur(S.earlySec),S.workedSec,fmtDur(S.workedSec),(S.workedSec/3600).toFixed(2),S.otSec,fmtDur(S.otSec),S.noOut,S.extra])));};
-$("monCsv2Btn").onclick=()=>{if(!MON||!csvAllowed())return;const rows=[["الموظف","التاريخ","اليوم","الحالة","حضور","انصراف","المسافة (م)","التأخير (ثانية)","التأخير","خروج مبكر (ثانية)","ساعات العمل (ثانية)","ساعات العمل","إضافي (ثانية)","تسجيل يدوي"]];MON.rows.forEach(S=>{MON.details[S.uid].forEach(ds=>rows.push([S.name,ds.date,DAYN[dowOf(ds.date)],KINDAR[ds.kind]+(ds.kind==="leave"&&ds.lv?" ("+LEAVEAR[ds.lv.type]+")":"")+(ds.kind==="holiday"&&ds.hol?" ("+ds.hol.name+")":"")+((ds.kind==="present"||ds.kind==="late")&&!ds.isW?" (يوم راحة)":"")+(ds.bad?" (تسجيل غير صالح)":""),ds.ci?timeOfS(ds.inTs):"",ds.co?timeOfS(ds.outTs):"",(ds.ci&&!ds.ci.manual)?Math.round(ds.ci.distance||0):"",ds.lateSec,fmtDur(ds.lateSec),ds.earlySec,ds.workedSec,fmtDur(ds.workedSec),ds.otSec,((ds.ci&&ds.ci.manual)||(ds.co&&ds.co.manual))?"نعم":""]));});saveCsv("attendance-details-"+MON.mv+".csv",rows);};
+$("monCsvBtn").onclick=()=>{if(!MON||!csvAllowed())return;saveCsv("attendance-summary-"+MON.mv+".csv",[["الموظف","أيام العمل المطلوبة","أيام الحضور","أيام الغياب","أيام الإجازات","أيام العطلات","مرات التأخير","إجمالي التأخير (ثانية)","إجمالي التأخير","خروج مبكر (ثانية)","خروج مبكر","ساعات العمل (ثانية)","ساعات العمل","ساعات العمل (رقم)","إضافي (ثانية)","إضافي","أيام بدون انصراف","أيام حضور في الراحة أو العطلة","تسجيلات حضور مشتبهة"]].concat(MON.rows.map(S=>[S.name,S.req,S.present,S.absent,S.leave,S.hol,S.lateCount,S.lateSec,fmtDur(S.lateSec),S.earlySec,fmtDur(S.earlySec),S.workedSec,fmtDur(S.workedSec),(S.workedSec/3600).toFixed(2),S.otSec,fmtDur(S.otSec),S.noOut,S.extra,S.sus])));};
+$("monCsv2Btn").onclick=()=>{if(!MON||!csvAllowed())return;const rows=[["الموظف","التاريخ","اليوم","الحالة","حضور","انصراف","المسافة (م)","التأخير (ثانية)","التأخير","خروج مبكر (ثانية)","ساعات العمل (ثانية)","ساعات العمل","إضافي (ثانية)","تسجيل يدوي"]];MON.rows.forEach(S=>{MON.details[S.uid].forEach(ds=>rows.push([S.name,ds.date,DAYN[dowOf(ds.date)],KINDAR[ds.kind]+(ds.kind==="leave"&&ds.lv?" ("+LEAVEAR[ds.lv.type]+")":"")+(ds.kind==="holiday"&&ds.hol?" ("+ds.hol.name+")":"")+((ds.kind==="present"||ds.kind==="late")&&!ds.isW?" (يوم راحة)":"")+(ds.bad?" (تسجيل غير صالح)":"")+(ds.sus?" (موقع مشتبه: "+ds.sus+")":""),ds.ci?timeOfS(ds.inTs):"",ds.co?timeOfS(ds.outTs):"",(ds.ci&&!ds.ci.manual)?Math.round(ds.ci.distance||0):"",ds.lateSec,fmtDur(ds.lateSec),ds.earlySec,ds.workedSec,fmtDur(ds.workedSec),ds.otSec,((ds.ci&&ds.ci.manual)||(ds.co&&ds.co.manual))?"نعم":""]));});saveCsv("attendance-details-"+MON.mv+".csv",rows);};
 
 /* تبويب الإجازات (المدير) */
-function updateLvBadge(){let n=0;Object.keys(leavesByUid).forEach(u=>leavesByUid[u].forEach(l=>{if(l.status==="pending")n++;}));const b=document.querySelector('#companyTabs [data-t="Lv"]');if(b)b.textContent="🗓️ الإجازات"+(n?" ("+n+")":"");}
+function updateLvBadge(){let n=0;Object.keys(leavesByUid).forEach(u=>{if(employeesCache[u]&&employeesCache[u].deleted)return;leavesByUid[u].forEach(l=>{if(l.status==="pending")n++;});});const b=document.querySelector('#companyTabs [data-t="Lv"]');if(b)b.textContent="🗓️ الإجازات"+(n?" ("+n+")":"");}
 function fillLeaveEmpSelect(){const cur=$("alEmp").value,ids=Object.keys(employeesCache).filter(u=>employeesCache[u].role==="employee"&&employeesCache[u].active!==false);$("alEmp").innerHTML=ids.length?ids.map(u=>'<option value="'+esc(u)+'">'+esc(employeesCache[u].name)+'</option>').join(""):'<option value="">— لا يوجد موظفون —</option>';if(cur&&employeesCache[cur])$("alEmp").value=cur;}
 async function renderLeavesTab(){
  $("lvPending").textContent="جار التحميل...";
@@ -668,7 +703,7 @@ async function renderLeavesTab(){
  }catch(err){$("lvPending").textContent="تعذر التحميل: "+friendlyError(err);}
 }
 function renderPendingLeaves(){
- const rows=[];Object.keys(leavesByUid).forEach(u=>leavesByUid[u].forEach(l=>{if(l.status==="pending")rows.push(l);}));
+ const rows=[];Object.keys(leavesByUid).forEach(u=>{if(employeesCache[u]&&employeesCache[u].deleted)return;leavesByUid[u].forEach(l=>{if(l.status==="pending")rows.push(l);});});
  rows.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
  $("lvPending").innerHTML=rows.length?rows.map(l=>{
   const e=employeesCache[l.uid]||{name:l.empName||"؟"},wd=l.type==="permission"?null:leaveWorkDays(l,employeesCache[l.uid]||{},"0000-01-01","9999-12-31");
@@ -692,7 +727,7 @@ function renderLeaveHistory(){
  rows.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
  $("lvHistory").innerHTML=rows.length?rows.slice(0,40).map(l=>{
   const e=employeesCache[l.uid]||{name:l.empName||"؟"};
-  return '<div class="item"><div class="row"><h3>'+esc(e.name)+'</h3><span class="badge '+(l.status==="approved"?"bok":"bbad")+'">'+LSTAT[l.status]+'</span></div><p class="muted pl">'+esc(lvDesc(l))+(l.adminNote?"\nملاحظة: "+esc(l.adminNote):"")+(l.byAdmin?"\n(سجّلها المدير)":"")+'</p><div class="actions"><button class="danger" data-lact="del" data-u="'+esc(l.uid)+'" data-id="'+esc(l.id)+'">🗑️ حذف</button></div></div>';
+  return '<div class="item"><div class="row"><h3>'+esc(e.name)+(e.deleted?" (مؤرشف)":"")+'</h3><span class="badge '+(l.status==="approved"?"bok":"bbad")+'">'+LSTAT[l.status]+'</span></div><p class="muted pl">'+esc(lvDesc(l))+(l.adminNote?"\nملاحظة: "+esc(l.adminNote):"")+(l.byAdmin?"\n(سجّلها المدير)":"")+'</p><div class="actions"><button class="danger" data-lact="del" data-u="'+esc(l.uid)+'" data-id="'+esc(l.id)+'">🗑️ حذف</button></div></div>';
  }).join(""):'<span class="muted">لا يوجد سجل بعد.</span>';
 }
 $("pLv").addEventListener("click",async ev=>{
@@ -794,11 +829,11 @@ async function doAttendance(type){
   const d=metersBetween(lat,lng,Number(myBranch.latitude),Number(myBranch.longitude));
   if(d>Number(myBranch.radiusMeters))throw new Error("أنت بعيد عن الفرع بمسافة "+Math.round(d)+" متر، والنطاق المسموح "+myBranch.radiusMeters+" متر.");
   const payload={ts:TS,lat,lng,accuracy:Math.round(acc),distance:Math.round(d),branchId:myBranchId,branchName:myBranch.name||"",schedStart:eff.start,schedEnd:eff.end,graceMinutes:eff.grace};
-  await db.ref("attendance/"+currentCompanyId+"/"+date+"/"+currentUser.uid+"/"+type).set(payload);
+  await withTimeout(db.ref("attendance/"+currentCompanyId+"/"+date+"/"+currentUser.uid+"/"+type).set(payload),20000);
   setMsg("empMsg",type==="checkIn"?"تم تسجيل حضورك ✅":"تم تسجيل انصرافك ✅","success");
   await refreshEmployeeToday();await loadMyHistory();
   sleepSoon(15000);
- }catch(err){setMsg("empMsg",err.message&&!/permission_denied/i.test(err.message)?err.message:"تعذر التسجيل: ربما سجلت من قبل أو الشركة موقوفة.","error");await refreshEmployeeToday();}
+ }catch(err){setMsg("empMsg",err.message&&!/permission_denied/i.test(err.message)?err.message:"تعذر التسجيل: ربما سجلت من قبل، أو الشركة موقوفة، أو الاشتراك منتهي، أو موقعك خارج نطاق الفرع.","error");await refreshEmployeeToday();}
 }
 $("checkInBtn").onclick=()=>doAttendance("checkIn");
 $("checkOutBtn").onclick=()=>doAttendance("checkOut");
@@ -885,6 +920,7 @@ async function renderUser(user){
   if(member&&member.active===false){showView("pendingView");$("pendingStatus").textContent="حسابك موقوف. تواصل مع مدير الشركة.";return;}
   const rs=await db.ref("pendingCompanyRequests/"+user.uid).once("value"),request=rs.val();
   showView("pendingView");
+  if(!request){$("pendingStatus").textContent="حسابك غير مرتبط بأي شركة حالياً. لو أنت موظف تواصل مع مدير شركتك. ولو سجلت شركة جديدة الآن اضغط «تحديث الحالة».";return;}
   if(request&&request.email&&request.email!==user.email)db.ref("pendingCompanyRequests/"+user.uid+"/email").set(user.email).catch(()=>{});
   if(request&&request.status==="rejected")$("pendingStatus").textContent="تم رفض طلب الشركة. يرجى التواصل مع مالك المنصة.";
   else if(request&&request.status==="approved")$("pendingStatus").textContent="تمت الموافقة على طلبك. اضغط «تحديث الحالة».";
